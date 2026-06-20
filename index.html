@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>International Positioning — MKTG 416 Chapter 7 · Group 5 Live Demo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --mint:        #F1F9EC;
+      --mint-deep:   #E3F1D9;
+      --paper:       #FBFEF8;
+      --ink:         #1C2B22;
+      --ink-soft:    #46584d;
+      --muted:       #6c7d72;
+      --faint:       #94a399;
+      --line:        #c9ddc0;
+      --line-soft:   #d9ead0;
+      --rose:        #d6557e;
+      --plum:        #7b4b8a;
+      --jade:        #2f9e7f;
+      --gold:        #c98a2b;
+      --sky:         #3f86c4;
+      --coral:       #e07a55;
+      --rose-tint:   rgba(214,85,126,.12);
+      --jade-tint:   rgba(47,158,127,.12);
+      --plum-tint:   rgba(123,75,138,.12);
+      --gold-tint:   rgba(201,138,43,.13);
+      --sky-tint:    rgba(63,134,196,.12);
+      --coral-tint:  rgba(224,122,85,.12);
+      --shadow:    0 18px 44px rgba(40,70,52,.13);
+      --shadow-sm: 0 8px 20px rgba(40,70,52,.10);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --display: "Fraunces", Georgia, "Times New Roman", serif;
+      --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      font-family: var(--body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% -5%, rgba(47,158,127,.10), transparent 38%),
+        radial-gradient(circle at 92% 4%, rgba(214,85,126,.08), transparent 34%),
+        radial-gradient(circle at 78% 96%, rgba(123,75,138,.06), transparent 40%),
+        var(--mint);
+    }
+    button, input { font: inherit; color: inherit; }
+
+    .deck { height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+    .slides { position: relative; min-height: 0; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(20px, 3.4vw, 50px) clamp(24px, 4.6vw, 70px);
+      display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 1.9vw, 22px);
+      opacity: 0; pointer-events: none; transform: translateY(14px);
+      transition: opacity .32s ease, transform .32s ease; overflow: hidden;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: none; }
+
+    .slide-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+      border-bottom: 1.5px solid var(--line); padding-bottom: clamp(9px, 1.3vw, 16px);
+    }
+    .kicker {
+      margin: 0 0 9px; color: var(--jade); font-size: 12.5px; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase; display: flex; align-items: center; gap: 9px;
+    }
+    .kicker::before { content: ""; width: 22px; height: 2px; background: var(--jade); display: inline-block; }
+    .kicker.rose { color: var(--rose); } .kicker.rose::before { background: var(--rose); }
+    .kicker.plum { color: var(--plum); } .kicker.plum::before { background: var(--plum); }
+    .kicker.gold { color: var(--gold); } .kicker.gold::before { background: var(--gold); }
+    .kicker.sky  { color: var(--sky);  } .kicker.sky::before  { background: var(--sky); }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -.012em; color: var(--ink); }
+    h1 { font-size: clamp(34px, 5.4vw, 72px); line-height: .98; font-weight: 600; max-width: 16ch; }
+    h2 { font-size: clamp(25px, 3.3vw, 46px); line-height: 1.03; }
+    h3 { font-size: clamp(16px, 1.6vw, 21px); font-weight: 600; }
+    h4 { font-size: clamp(13.5px, 1.15vw, 15.5px); font-weight: 600; }
+    p { margin: 0; color: var(--ink-soft); font-size: clamp(13.5px, 1.13vw, 16.5px); line-height: 1.5; }
+    em { font-style: italic; color: var(--plum); font-weight: 500; }
+    .slide-no { font-family: var(--mono); color: var(--faint); font-weight: 600; font-size: 13px; white-space: nowrap; padding-top: 4px; }
+
+    .content { min-height: 0; min-width: 0; display: grid; gap: clamp(11px, 1.5vw, 18px); align-content: center; }
+    .content.scroll { align-content: start; overflow-y: auto; padding-right: 6px; }
+    .content.top { align-content: start; }
+    .two { grid-template-columns: 1fr 1fr; }
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .four { grid-template-columns: repeat(4, 1fr); }
+    .split-wide { grid-template-columns: 1.15fr .85fr; }
+    .split-left { grid-template-columns: .85fr 1.15fr; }
+    .grid { display: grid; gap: clamp(11px, 1.3vw, 15px); }
+    .stretch { align-items: stretch; }
+
+    .panel {
+      border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--shadow-sm);
+      border-radius: var(--radius); padding: clamp(14px, 1.8vw, 24px); min-width: 0; position: relative;
+    }
+    .panel h3 + p, .panel h4 + p { margin-top: 9px; }
+    .panel p + p { margin-top: 10px; }
+    .panel.pad-sm { padding: clamp(12px,1.4vw,17px); }
+    .panel.tint-rose { background: linear-gradient(180deg, var(--rose-tint), var(--paper) 62%); border-color: rgba(214,85,126,.34); }
+    .panel.tint-jade { background: linear-gradient(180deg, var(--jade-tint), var(--paper) 62%); border-color: rgba(47,158,127,.34); }
+    .panel.tint-plum { background: linear-gradient(180deg, var(--plum-tint), var(--paper) 62%); border-color: rgba(123,75,138,.34); }
+    .panel.tint-gold { background: linear-gradient(180deg, var(--gold-tint), var(--paper) 62%); border-color: rgba(201,138,43,.36); }
+    .panel.tint-sky  { background: linear-gradient(180deg, var(--sky-tint),  var(--paper) 62%); border-color: rgba(63,134,196,.34); }
+    .panel.tint-coral{ background: linear-gradient(180deg, var(--coral-tint), var(--paper) 62%); border-color: rgba(224,122,85,.34); }
+    .panel.solid { background: var(--ink); border-color: var(--ink); }
+    .panel.solid h2, .panel.solid h3, .panel.solid h4, .panel.solid p, .panel.solid .label { color: var(--mint); }
+    .panel.solid p { color: #c3d6c8; }
+
+    .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--jade); margin-bottom: 8px; display: block; }
+    .eyebrow.rose { color: var(--rose); } .eyebrow.plum { color: var(--plum); } .eyebrow.gold { color: var(--gold); } .eyebrow.sky { color: var(--sky); } .eyebrow.coral { color: var(--coral); }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: clamp(15px, 2.3vw, 26px); }
+    .pill { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
+    .pill.dot::before { content: "●"; color: var(--rose); margin-right: 7px; font-size: 10px; vertical-align: middle; }
+
+    .big-number { display: block; font-family: var(--display); color: var(--ink); font-size: clamp(28px, 4vw, 52px); line-height: 1; font-weight: 600; margin-bottom: 7px; }
+    .big-number.rose { color: var(--rose); } .big-number.jade { color: var(--jade); } .big-number.plum { color: var(--plum); } .big-number.gold { color: var(--gold); } .big-number.sky { color: var(--sky); } .big-number.coral { color: var(--coral); }
+    .label { color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+
+    .list { display: grid; gap: clamp(8px, 1vw, 12px); margin: 0; padding: 0; list-style: none; }
+    .list li { position: relative; padding-left: 22px; color: var(--ink-soft); line-height: 1.45; font-size: clamp(13px, 1.1vw, 16px); }
+    .list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 2px; background: var(--jade); transform: rotate(45deg); }
+    .list.rose li::before { background: var(--rose); } .list.plum li::before { background: var(--plum); } .list.gold li::before { background: var(--gold); } .list.sky li::before { background: var(--sky); }
+    .list li b { color: var(--ink); font-weight: 700; }
+
+    .terms { display: flex; flex-wrap: wrap; gap: 8px; }
+    .term { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: default; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+    .term:hover { transform: translateY(-2px); border-color: var(--jade); background: var(--jade-tint); }
+
+    .code { font-family: var(--mono); background: var(--ink); border-radius: var(--radius-sm); padding: 14px 16px; color: #d7ead9; font-size: clamp(11.5px, .98vw, 14px); line-height: 1.55; white-space: pre; overflow-x: auto; }
+    .code .c { color: #7fae8a; } .code .k { color: #f3a9c4; } .code .s { color: #e8c98a; } .code .f { color: #8fc5ef; } .code .n { color: #c7b3e0; }
+
+    .quote { font-family: var(--display); font-size: clamp(17px, 2vw, 26px); line-height: 1.32; color: var(--ink); font-weight: 500; font-style: italic; }
+    .quote .mark { color: var(--rose); font-size: 1.3em; }
+    .attribution { margin-top: 14px; font-family: var(--body); font-style: normal; font-size: 14px; font-weight: 600; color: var(--muted); }
+
+    .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px,1vw,12px); }
+    .step { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 15px; position: relative; }
+    .step .num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--jade); }
+    .step strong { display: block; margin: 7px 0 6px; color: var(--ink); font-family: var(--display); font-size: 16.5px; font-weight: 600; }
+    .step span { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+    /* ===== INTERACTIVE DEMO STYLES ===== */
+    .demo-shell { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(13px, 1.6vw, 21px); display: grid; gap: 13px; min-height: 0; }
+    .demo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .demo-title-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .demo-title { font-family: var(--display); font-size: clamp(15px,1.4vw,19px); font-weight: 600; color: var(--ink); }
+    .demo-hint { font-size: 12.5px; color: var(--muted); }
+
+    .btn { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 15px; cursor: pointer; color: var(--ink-soft); font-weight: 600; font-size: 13.5px; transition: transform .14s ease, border-color .14s ease, background .14s ease, color .14s ease; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--jade); }
+    .btn.solid { background: var(--ink); color: var(--mint); border-color: var(--ink); }
+    .btn.solid:hover { background: #243a2e; }
+    .btn.rose { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .btn.rose:hover { background: #c1486f; }
+    .btn.active { background: var(--jade); color: #fff; border-color: var(--jade); }
+    .btn.sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn:focus-visible { outline: 3px solid rgba(47,158,127,.45); outline-offset: 2px; }
+
+    .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--paper); flex-wrap: wrap; }
+    .seg button { border: 0; background: transparent; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); transition: background .14s ease, color .14s ease; }
+    .seg button.active { background: var(--jade); color: #fff; }
+
+    .status-strip { border: 1.5px dashed var(--line); border-radius: var(--radius-sm); background: var(--mint); padding: 11px 14px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.42; min-height: 44px; }
+    .status-strip b { color: var(--ink); }
+
+    .map-wrap { position: relative; }
+    svg.viz { width: 100%; display: block; overflow: visible; }
+    .map-axis-label { fill: var(--muted); font-size: 12px; font-weight: 600; font-family: var(--body); }
+    .map-corner { fill: var(--faint); font-size: 11px; font-family: var(--body); font-style: italic; }
+    .gridline { stroke: var(--line-soft); stroke-width: 1; }
+    .axisline { stroke: var(--ink-soft); stroke-width: 1.5; }
+    .brand-dot { cursor: grab; } .brand-dot:active { cursor: grabbing; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend .item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+    .legend .swatch { width: 13px; height: 13px; border-radius: 4px; }
+
+    .coo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .gauge-card { border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); padding: 11px 13px; }
+    .flag-line { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .flag { width: 34px; height: 23px; border-radius: 4px; border: 1.5px solid var(--line); flex: none; box-shadow: var(--shadow-sm); overflow:hidden; }
+    .coo-effect { display: grid; gap: 8px; margin-top: 10px; }
+    .effect-row { display: grid; grid-template-columns: auto 1fr; gap: 9px; align-items: start; font-size: 13px; line-height: 1.38; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; margin-top: 1px; }
+    .badge.pos { background: var(--jade-tint); color: var(--jade); border: 1px solid rgba(47,158,127,.4); }
+    .badge.neg { background: var(--rose-tint); color: var(--rose); border: 1px solid rgba(214,85,126,.4); }
+
+    .slider-row { display: grid; grid-template-columns: 130px 1fr 52px; align-items: center; gap: 12px; margin: 6px 0; }
+    .slider-row label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--mint-deep); outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 19px; height: 19px; border-radius: 50%; background: var(--jade); cursor: pointer; border: 3px solid var(--paper); box-shadow: var(--shadow-sm); }
+    input[type=range]::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: var(--jade); cursor: pointer; border: 3px solid var(--paper); }
+    .slider-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); text-align: right; }
+
+    .verdict { border-radius: var(--radius-sm); padding: 13px 15px; font-size: 14px; line-height: 1.42; border: 1.5px solid var(--line); background: var(--mint); }
+    .verdict b { font-family: var(--display); }
+    .verdict .score { font-family: var(--mono); font-weight: 700; }
+
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .match-col h4 { margin-bottom: 9px; }
+    .chip-stack { display: grid; gap: 8px; }
+    .match-chip { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: transform .14s ease, border-color .14s ease, background .14s ease; text-align: left; }
+    .match-chip:hover { transform: translateX(3px); border-color: var(--jade); }
+    .match-chip.selected { border-color: var(--jade); background: var(--jade-tint); }
+    .match-chip.correct { border-color: var(--jade); background: var(--jade-tint); }
+    .match-chip.wrong { border-color: var(--rose); background: var(--rose-tint); }
+    .match-chip small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+    .bar-row { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 12px; margin: 9px 0; }
+    .bar-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    .bar-track { height: 26px; border-radius: 7px; background: var(--mint-deep); overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 7px; transition: width .7s cubic-bezier(.2,.7,.3,1); }
+    .bar-pct { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--ink); min-width: 42px; text-align: right; }
+
+    .tooltip { position: fixed; display: none; pointer-events: none; z-index: 30; border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12.5px; color: var(--ink); box-shadow: var(--shadow); max-width: 240px; line-height: 1.4; }
+    .tooltip b { font-family: var(--display); }
+
+    /* context wheel (Figure 7.1) */
+    .wheel-petal { cursor: pointer; transition: opacity .15s ease; }
+    .wheel-petal:hover { opacity: .82; }
+    .wheel-core-seg { cursor: pointer; transition: opacity .15s ease; }
+    .wheel-core-seg:hover { opacity: .85; }
+
+    /* roadmap cards */
+    .road-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(9px,1.1vw,13px); }
+    .road-card { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 13px 14px; cursor: pointer; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; text-align: left; }
+    .road-card:hover { transform: translateY(-3px); border-color: var(--jade); box-shadow: var(--shadow-sm); }
+    .road-card .rc-num { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--jade); }
+    .road-card .rc-title { display: block; font-family: var(--display); font-size: 15.5px; font-weight: 600; color: var(--ink); margin: 5px 0 4px; }
+    .road-card .rc-sub { font-size: 12px; color: var(--muted); line-height: 1.38; }
+
+    /* statement builder */
+    .builder-grid { display: grid; gap: 10px; }
+    .build-slot { display: grid; grid-template-columns: 120px 1fr; gap: 11px; align-items: center; }
+    .build-slot > span.lbl { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .opt { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: all .13s ease; }
+    .opt:hover { border-color: var(--jade); }
+    .opt.on { background: var(--jade); color: #fff; border-color: var(--jade); }
+    .statement-out { font-family: var(--display); font-size: clamp(16px,1.7vw,21px); line-height: 1.4; color: var(--ink); font-style: italic; }
+    .statement-out .fill { color: var(--jade); font-style: normal; font-weight: 600; }
+
+    /* sortable table */
+    .tbl-wrap { overflow: auto; border: 1.5px solid var(--line); border-radius: var(--radius-sm); max-height: 56vh; }
+    table.gtbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.gtbl th { position: sticky; top: 0; background: var(--mint-deep); color: var(--ink); font-weight: 700; text-align: left; padding: 9px 12px; cursor: pointer; user-select: none; white-space: nowrap; border-bottom: 1.5px solid var(--line); }
+    table.gtbl th:hover { background: #d4e9c8; }
+    table.gtbl th .arr { color: var(--jade); font-size: 11px; }
+    table.gtbl td { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); color: var(--ink-soft); }
+    table.gtbl tr:hover td { background: var(--mint); }
+    .origin-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+
+    /* timeline (Hyundai) */
+    .tl-track { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+    .tl-step { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 13px; opacity: .42; transition: all .35s ease; }
+    .tl-step.lit { opacity: 1; border-color: var(--jade); box-shadow: var(--shadow-sm); }
+    .tl-step .yr { font-family: var(--mono); font-weight: 700; color: var(--jade); font-size: 13px; }
+    .tl-step h4 { margin: 6px 0 5px; }
+    .tl-step p { font-size: 12.5px; }
+    .tl-meter { height: 8px; border-radius: 999px; background: var(--mint-deep); overflow: hidden; margin-top: 12px; }
+    .tl-meter-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--gold) 55%, var(--jade)); border-radius: 999px; transition: width .6s cubic-bezier(.2,.7,.3,1); width: 8%; }
+
+    /* label builder */
+    .label-canvas { border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--mint); padding: 16px; display: grid; gap: 9px; align-content: center; min-height: 150px; }
+    .label-tag { font-family: var(--mono); font-size: clamp(15px,1.6vw,20px); font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+    .label-note { font-size: 12.5px; color: var(--muted); }
+
+    /* greenwashing detector */
+    .claim-card { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 13px 15px; cursor: pointer; transition: all .15s ease; }
+    .claim-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .claim-card.revealed { cursor: default; }
+    .claim-card.sin { border-color: var(--rose); background: var(--rose-tint); }
+    .claim-card.legit { border-color: var(--jade); background: var(--jade-tint); }
+    .claim-q { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .claim-a { font-size: 12.5px; color: var(--ink-soft); margin-top: 7px; line-height: 1.4; display: none; }
+    .claim-card.revealed .claim-a { display: block; }
+    .claim-verdict { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; }
+
+    /* competition ladder */
+    .ladder { display: grid; gap: 8px; }
+    .rung { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 11px 14px; cursor: pointer; transition: all .15s ease; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+    .rung:hover { border-color: var(--sky); }
+    .rung.on { border-color: var(--sky); background: var(--sky-tint); }
+    .rung .lv { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--sky); white-space: nowrap; }
+    .rung strong { color: var(--ink); font-size: 14px; font-family: var(--display); }
+    .rung small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    /* quiz / glossary game */
+    .quiz-opts { display: grid; gap: 9px; }
+    .quiz-opt { border: 1.5px solid var(--line); background: var(--paper); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; text-align: left; transition: all .14s ease; }
+    .quiz-opt:hover { border-color: var(--plum); transform: translateX(3px); }
+    .quiz-opt.correct { border-color: var(--jade); background: var(--jade-tint); color: var(--ink); }
+    .quiz-opt.wrong { border-color: var(--rose); background: var(--rose-tint); }
+
+    .controls { display: flex; align-items: center; gap: 14px; padding: 11px clamp(24px, 4.6vw, 70px); border-top: 1.5px solid var(--line); background: rgba(251,254,248,.78); backdrop-filter: blur(6px); }
+    .progress { flex: 1; height: 5px; border-radius: 999px; background: var(--mint-deep); overflow: hidden; }
+    .progress-bar { height: 100%; width: 8%; background: linear-gradient(90deg, var(--jade), var(--rose)); transition: width .32s ease; }
+    .nav-btn { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 17px; color: var(--ink); display: grid; place-items: center; transition: transform .14s ease, border-color .14s ease, background .14s ease; }
+    .nav-btn:hover { transform: translateY(-1px); border-color: var(--jade); background: var(--jade-tint); }
+    .nav-btn:focus-visible { outline: 3px solid rgba(47,158,127,.45); outline-offset: 2px; }
+    .counter { font-family: var(--mono); color: var(--muted); font-weight: 700; min-width: 64px; text-align: right; font-size: 14px; }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; max-width: 40vw; }
+    .dot-nav { width: 7px; height: 7px; border: 0; padding: 0; border-radius: 50%; background: var(--line); cursor: pointer; transition: background .2s ease, transform .2s ease; }
+    .dot-nav.active { background: var(--jade); transform: scale(1.4); }
+    .dot-nav.section { background: var(--gold); }
+    .brandmark { font-family: var(--display); font-weight: 600; font-size: 14px; color: var(--ink); white-space: nowrap; }
+    .brandmark span { color: var(--rose); }
+
+    .content.scroll::-webkit-scrollbar, .code::-webkit-scrollbar, .tbl-wrap::-webkit-scrollbar { height: 8px; width: 8px; }
+    .content.scroll::-webkit-scrollbar-thumb, .code::-webkit-scrollbar-thumb, .tbl-wrap::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide, .bar-fill, .progress-bar, .nav-btn, .btn, .match-chip, .tl-step, .tl-meter-fill { transition: none !important; }
+    }
+    @media (max-width: 920px) {
+      html, body { overflow: auto; }
+      html, body, .deck { height: auto; min-height: 100%; }
+      .slides { min-height: calc(100vh - 76px); }
+      .slide { position: relative; display: none; min-height: calc(100vh - 76px); }
+      .slide.active { display: grid; }
+      .two, .three, .four, .split-wide, .split-left, .pipeline, .coo-grid, .match-grid, .road-grid, .tl-track { grid-template-columns: 1fr; }
+      .dots { display: none; }
+      h1 { font-size: clamp(30px, 9vw, 50px); }
+      .build-slot { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="deck">
+    <main class="slides" id="slides">
+
+      <!-- ===== 1 · TITLE ===== -->
+      <section class="slide active">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">MKTG 416 · Global Marketing Strategy · Chapter 7</p>
+            <h1>International Positioning</h1>
+            <div class="hero-meta">
+              <span class="pill dot">Group 5 · Live Demo Deck</span>
+              <span class="pill">Full Chapter 7 walkthrough</span>
+              <span class="pill">Case 7-2 · Cosmetics</span>
+              <span class="pill">Case 7 · TOTO</span>
+            </div>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel tint-jade">
+            <span class="eyebrow">A presentation you can run</span>
+            <h3>Every concept in this chapter, made interactive</h3>
+            <p>This deck walks through all five learning objectives of Chapter 7 — what positioning is, the seven approaches, how a position becomes an asset, the challenges, and the methods — then applies them to <em>two</em> cases: the Estée Lauder × Shiseido cosmetics case and the assigned TOTO plumbing case.</p>
+            <p style="margin-top:11px;color:var(--muted);font-size:13.5px;">More than a dozen panels are real code embedded in this file: a context wheel, a positioning-statement builder, a country-of-origin simulator, a sortable global-brands table, a drag-to-place positioning map, a greenwashing detector, and more. Use ← → arrows, the dots below, or the buttons. Nothing to install.</p>
+          </div>
+          <div class="grid" style="gap:12px;align-content:center;">
+            <div class="grid three" style="gap:12px;">
+              <div class="panel pad-sm"><span class="big-number rose">$100B</span><span class="label">China "opportunity" per Estée Lauder's CEO</span></div>
+              <div class="panel pad-sm"><span class="big-number jade">7M</span><span class="label">toilets TOTO makes each year — world's largest</span></div>
+              <div class="panel pad-sm"><span class="big-number plum">7</span><span class="label">positioning approaches in the toolkit</span></div>
+            </div>
+            <div class="panel solid" style="text-align:center;">
+              <span class="eyebrow" style="color:#8fd6b8;">Learning objectives covered</span>
+              <p style="color:#cfe6d4;font-size:13.5px;">① what creates a position · ② the main approaches · ③ position as an asset · ④ the challenges · ⑤ methods, evaluation &amp; repositioning</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 2 · ROADMAP ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">How to navigate</p>
+            <h2>The road through Chapter 7</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content top">
+          <p style="max-width:84ch;">Eight acts, two cases, and a glossary game at the end. Tap any card to jump straight to that act — or just use the arrows to go in order. Gold dots in the navigation bar mark the start of each new section.</p>
+          <div class="road-grid" id="roadmap"></div>
+          <div class="status-strip" id="roadHint" style="margin-top:4px;">Tap a card above to jump to that section, or press → to begin with the foundations.</div>
+        </div>
+      </section>
+
+      <!-- ===== 3 · TWO CASES ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">What we're applying it to</p>
+            <h2>Two cases, one framework</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-rose">
+            <span class="eyebrow rose">Case 7-2 · in-chapter</span>
+            <h3>Cosmetics giants segment the global market</h3>
+            <p>Estée Lauder (USA) and Shiseido (Japan) chase the emerging middle classes of Brazil, Russia, India and China. We answer two assigned questions: name a positive and negative <b style="color:var(--ink)">country-of-origin effect</b> for each brand, and analyze Shiseido's <b style="color:var(--ink)">positioning strategy</b> and the challenges of keeping it consistent worldwide.</p>
+          </div>
+          <div class="panel tint-jade">
+            <span class="eyebrow">Case 7 · end-of-chapter</span>
+            <h3>TOTO: positioning plumbing products globally</h3>
+            <p>The world's largest toilet maker (Japan, founded 1917) holds one position everywhere: <b style="color:var(--ink)">innovation + sustainability</b>, anchored by the Washlet. We work its discussion questions — the challenges of a consistent global position, how regulation bites, a green-vs-price positioning map, and when repositioning would make sense.</p>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 4 · WHAT IS POSITIONING (LO1) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Learning Objective 1 · Foundations</p>
+            <h2>What creates a position?</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>A <b style="color:var(--ink)">product's position</b> is the set of general perceptions the public holds about it relative to the competition. <b style="color:var(--ink)">Perceptions are the foundation</b> — the same way the name "Huawei" sparks "high quality" for some, "safety fears" for others, and nothing yet for many.</p>
+            <p style="margin-top:11px;"><b style="color:var(--jade)">Product position</b> summarizes current opinion about a brand's features. <b style="color:var(--rose)">Product positioning</b> is the forward-looking work: the activities marketers design to shape or reshape that perception relative to rivals.</p>
+            <div class="terms" style="margin-top:14px;">
+              <span class="term">perception</span><span class="term">relative to competition</span><span class="term">attitudes &amp; beliefs</span>
+            </div>
+          </div>
+          <div class="panel solid">
+            <span class="eyebrow" style="color:#8fd6b8;">Two key elements of any position</span>
+            <ul class="list" style="margin-top:8px;">
+              <li style="color:#cfe6d4;">How customers <b style="color:#fff;">view</b> the product or brand on its own merits.</li>
+              <li style="color:#cfe6d4;">The brand's <b style="color:#fff;">standing relative to competitors</b> in the same category.</li>
+            </ul>
+            <p style="margin-top:13px;color:#9fc0a8;font-size:13px;">Variables that feed it: features, price, distribution, packaging, support services, and every interaction with company employees.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 5 · STP PIPELINE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">From Chapter 6 → Chapter 7</p>
+            <h2>Positioning is the third step of STP</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <div class="pipeline">
+            <div class="step"><span class="num">01</span><strong>Segment</strong><span>Identify distinct consumer groups — here, the emerging middle classes of Brazil, Russia, India &amp; China.</span></div>
+            <div class="step"><span class="num">02</span><strong>Target</strong><span>Choose which segments to pursue. Estée Lauder targets affluent, aspirational urban buyers.</span></div>
+            <div class="step"><span class="num">03</span><strong>Position</strong><span>Create a perception of the brand relative to competitors in the consumer's mind.</span></div>
+            <div class="step"><span class="num">04</span><strong>Differentiate</strong><span>Emphasize a unique benefit that builds <em>brand equity</em> and resists brand parity.</span></div>
+          </div>
+          <div class="two stretch grid">
+            <div class="panel tint-sky">
+              <span class="eyebrow sky">Positioning ≠ differentiation</span>
+              <p>STP finds a homogeneous target segment and positions the product <em>within</em> it. Differentiation names the one benefit that makes the product unique <em>across</em> all segments — like Google owning "fastest search" everywhere, to the point the brand became a verb.</p>
+            </div>
+            <div class="panel solid">
+              <span class="eyebrow" style="color:#8fd6b8;">Glossary terms entering play</span>
+              <div class="terms" style="margin-top:4px;">
+                <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">product positioning</span>
+                <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">positioning statement</span>
+                <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">differentiation</span>
+                <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">brand equity</span>
+                <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">share of mind / heart</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXTRA A · HUMMUS VIGNETTE (chapter opener) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Opening Vignette</p>
+            <h2>The expanding world of hummus</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>Once eaten almost only in the Middle East, hummus now sits on shelves worldwide — carried by diaspora communities and immigration. The chapter opens here because one humble food raises <b style="color:var(--ink)">every</b> positioning question at once.</p>
+            <ul class="list" style="margin-top:13px;">
+              <li><b>Use / time of day:</b> a dip, a snack, or all three meals — the occasion reframes the product.</li>
+              <li><b>Country of origin:</b> Israeli and Lebanese producers dispute who "owns" the name, the way feta belongs to Greece and champagne to a French region.</li>
+              <li><b>Attribute vs. price:</b> a new entrant must decide whether to lead on taste, price, or authenticity.</li>
+            </ul>
+          </div>
+          <div class="panel tint-gold">
+            <span class="eyebrow gold">Why start here</span>
+            <h3>Positioning is everywhere</h3>
+            <p>Before any framework, the vignette shows that a product's meaning is built in the consumer's mind — shaped by culture, origin, and use. That single idea drives all five learning objectives in this chapter.</p>
+            <p style="margin-top:10px;font-size:13px;color:var(--muted);">Discussion Q4 even asks you to build a share-of-mind / share-of-heart map for hummus producers — a demo you'll run later in this deck.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== 6 · CONTEXT WHEEL (Figure 7.1) — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Figure 7.1 · Live Demo</p>
+            <h2>The international marketing context</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel pad-sm">
+              <h4>How to use it</h4>
+              <p style="margin-top:8px;font-size:13.5px;">The core <b>4 Ps</b> aim at markets. Around them sit five <b>environmental forces</b> every positioning effort must respect. Tap any ring or petal to see how it shapes a cosmetics or TOTO decision.</p>
+            </div>
+            <div class="status-strip" id="wheelStatus" style="min-height:96px;"><b>Tap a segment.</b> The dark center is the marketing mix — Product, Price, Promotion, Place — pointed at Markets. The five outer petals are the forces the textbook says marketers must weigh.</div>
+          </div>
+          <div class="panel map-wrap" style="padding:10px;">
+            <svg class="viz" id="wheel" viewBox="0 0 460 430" height="430" style="width:100%;max-height:64vh;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 7 · VIRGIN BLUE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Positioning in motion</p>
+            <h2>Repositioning, illustrated: Virgin Blue</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>Australian airline <b style="color:var(--ink)">Virgin Blue</b> was perceived as a carrier for <em>leisure</em> fliers — that was its position. Marketers used the positioning process to <b>add</b> business travelers to the mix.</p>
+            <ul class="list sky" style="margin-top:13px;">
+              <li>Introduced a new <b>business cabin class</b>.</li>
+              <li>Added flights on <b>key business routes</b>.</li>
+              <li>Goal: shift the position through deliberate activities — not just an ad campaign.</li>
+            </ul>
+          </div>
+          <div class="panel tint-plum">
+            <span class="eyebrow plum">The takeaway</span>
+            <h3>Position is a target, not a fact</h3>
+            <p>The current position summarizes what consumers <em>already</em> believe. Positioning states the intended goal and the moves to get there. Virgin Blue shows the gap between the two is closed with real product and distribution changes, not slogans.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 8 · POSITIONING STATEMENT BUILDER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Live Demo · Build it yourself</p>
+            <h2>Write a positioning statement</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:86ch;">A <b style="color:var(--ink)">positioning statement</b> is a one- or two-sentence summary of strategy, focused on the primary benefit. Huawei's reads: "to focus on our customers' challenges and needs by providing excellent ICT solutions… to create maximum value." Build one for Shiseido by tapping a choice in each slot.</p>
+          <div class="demo-shell">
+            <div class="builder-grid" id="builder"></div>
+            <div class="panel tint-jade" style="margin-top:4px;">
+              <span class="eyebrow">Your statement</span>
+              <div class="statement-out" id="statementOut"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 9 · SECTION: APPROACHES ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Learning Objective 2</p>
+            <h2>The seven approaches to positioning</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel tint-gold">
+            <span class="eyebrow gold">Table 7.1</span>
+            <p>Effective positioning can be achieved at least seven ways. In international marketing the advice is to pick <em>one</em> and apply it consistently across markets — that lowers production and marketing cost, reduces consumer confusion when people cross borders, and compounds marketing expertise.</p>
+          </div>
+          <div class="panel solid" style="align-content:center;display:grid;">
+            <span class="eyebrow" style="color:#8fd6b8;">The toolkit</span>
+            <div class="terms" style="margin-top:4px;">
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">product attribute</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">competitors</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">use / application</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">price–quality</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">product user</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">product class</span>
+              <span class="term" style="background:#243a2e;border-color:#39543f;color:#cfe6d4;">cultural symbol</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 10 · APPROACH CLICKER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Table 7.1 · Live Demo</p>
+            <h2>See each approach in action</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:84ch;">Tap a method to see how a marketer in this chapter uses it — drawn from the textbook's own examples and our two cases.</p>
+          <div class="demo-shell" style="box-shadow:var(--shadow-sm);">
+            <div class="demo-bar" id="approachBar"></div>
+            <div class="status-strip" id="approachStatus" style="min-height:88px;">
+              <b>Product attribute.</b> Center the message on one trait — like Sony's decades-long focus on <em>picture quality</em> (Trinitron → Bravia, "Color like no other"), or Shiseido's <em>Aupres White</em> whitening cream built on a single benefit Asian consumers value.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 11 · APPROACH MATCHER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Check yourself · Live Demo</p>
+            <h2>Match the brand to its approach</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:84ch;">Each card on the left is a real example from Chapter 7. Tap it, then tap the positioning approach it best illustrates. Correct pairs lock in green.</p>
+          <div class="demo-shell">
+            <div class="match-grid">
+              <div class="match-col">
+                <h4 style="color:var(--gold);">Example from the chapter</h4>
+                <div class="chip-stack" id="appMoveStack"></div>
+              </div>
+              <div class="match-col">
+                <h4 style="color:var(--jade);">Positioning approach</h4>
+                <div class="chip-stack" id="appConceptStack"></div>
+              </div>
+            </div>
+            <div class="status-strip" id="appMatchStatus">Score: <b id="appMatchScore">0</b> / 6 matched. Select an example, then its approach.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 12 · APPROACH EXAMPLES GALLERY ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Worked examples</p>
+            <h2>How the textbook brands chose</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content scroll">
+          <div class="three stretch grid">
+            <div class="panel tint-sky"><span class="eyebrow sky">Attribute · Sony</span><p>Picture quality, held for decades. The 1968 Trinitron's aperture-grille tube, then the 2005 Bravia — one attribute, carried across generations and borders.</p></div>
+            <div class="panel tint-rose"><span class="eyebrow rose">Competitors · Cola Turka</span><p>The Turkish soda hired American actor Chevy Chase, who sips it, breaks into a Turkish song, and grows a moustache — positioning hard <em>against</em> the "American" giants by out-Turkish-ing them.</p></div>
+            <div class="panel tint-jade"><span class="eyebrow">Use · bleach</span><p>One product, three positions by country: laundry cleaner here, germ-killer there, a way to extend the life of cut flowers somewhere else.</p></div>
+          </div>
+          <div class="three stretch grid">
+            <div class="panel tint-gold"><span class="eyebrow gold">Price–quality · champagne</span><p>Bought once a year, judged by price. A Birmingham survey ran £14.99–£27.99 a bottle; shoppers assumed the priciest was the best, even when the critic disagreed.</p></div>
+            <div class="panel tint-plum"><span class="eyebrow plum">Product user · Buick</span><p>Sold to 60-year-olds in the US but 37-year-olds abroad. Buick ran a campaign chasing younger Gen-X buyers to reset its user profile.</p></div>
+            <div class="panel"><span class="eyebrow">Product class · tofu</span><p>A daily staple in East Asia, an "occasional foreign food" in the West. California's Hodo reframed organic tofu as a <em>luxury</em> product class.</p></div>
+          </div>
+          <div class="panel tint-coral" style="max-width:60ch;"><span class="eyebrow coral">Cultural symbol · curry &amp; the stars</span><p>India treats curry as a cultural symbol; a product endorsed by Yao Ming in China or Pelé in Brazil borrows that nation's icon. The symbol does the positioning.</p></div>
+        </div>
+      </section>
+      <!-- ===== 13 · SECTION: OBJECTIVES (LO3) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Learning Objective 3</p>
+            <h2>When a position becomes an asset</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-jade">
+            <span class="eyebrow">Goal 1 · Differentiation</span>
+            <p>Emphasize a unique benefit or component that separates the product from competitors — tied to the actual product or to the organization's image. Brazil's <b style="color:var(--ink)">Casas Bahia</b> differentiated by being first to let consumers buy on credit; <b style="color:var(--ink)">Google</b> differentiates on speed and innovation worldwide.</p>
+          </div>
+          <div class="panel tint-gold">
+            <span class="eyebrow gold">Goal 2 · Brand equity</span>
+            <p>The unique outcomes a product enjoys <em>solely</em> because of its name. Consistent positioning builds it. Payoffs: the ability to charge more, deeper loyalty, and often a higher stock price. The sources are strong, favorable, unique associations — the <em>points of difference</em>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 14 · GLOBAL BRANDS SORTABLE TABLE — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Table 7.2 · Live Demo</p>
+            <h2>Leading global brands &amp; their origins</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content top">
+          <p style="max-width:88ch;">Interbrand's top global brands (2016). Click a column header to sort — by rank, brand, or country of origin. Notice how concentrated origin is: country image and brand equity travel together. Hover a row to highlight it.</p>
+          <div class="demo-shell" style="padding:0;overflow:hidden;">
+            <div class="tbl-wrap"><table class="gtbl" id="brandTbl"><thead></thead><tbody></tbody></table></div>
+          </div>
+          <div class="status-strip" id="brandTblStatus" style="margin-top:2px;">Sorted by <b>rank</b>. The US dominates the top of the list — a country-image advantage in tech and consumer brands.</div>
+        </div>
+      </section>
+
+      <!-- ===== 15 · BRAND PARITY SLIDER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Brand equity vs. parity · Live Demo</p>
+            <h2>Differentiation is what holds price</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel pad-sm">
+              <p style="font-size:13.5px;"><b style="color:var(--ink)">Brand parity</b> is when consumers see every brand in a category as basically the same — so the only lever left is price, coupons, and bonus packs. <b style="color:var(--jade)">Differentiation</b> is the cure. Slide it up and watch what happens to the price a brand can hold and its margin.</p>
+              <div class="slider-row" style="margin-top:14px;"><label>Differentiation</label><input type="range" id="parityRange" min="0" max="100" value="20"><span class="slider-val" id="parityVal">20</span></div>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">0 = pure parity (airlines) · 100 = iconic (Mercedes, Ferrari)</p>
+            </div>
+            <div class="status-strip" id="parityStatus"></div>
+          </div>
+          <div class="panel" style="padding:18px;">
+            <div class="bar-row"><span class="bar-label">Price power</span><div class="bar-track"><div class="bar-fill" id="parityPriceBar" style="background:var(--jade);width:20%;"></div></div><span class="bar-pct" id="parityPricePct">—</span></div>
+            <div class="bar-row"><span class="bar-label">Margin per sale</span><div class="bar-track"><div class="bar-fill" id="parityMarginBar" style="background:var(--gold);width:20%;"></div></div><span class="bar-pct" id="parityMarginPct">—</span></div>
+            <div class="bar-row"><span class="bar-label">Loyalty</span><div class="bar-track"><div class="bar-fill" id="parityLoyaltyBar" style="background:var(--plum);width:20%;"></div></div><span class="bar-pct" id="parityLoyaltyPct">—</span></div>
+            <div class="bar-row"><span class="bar-label">Price-cut reliance</span><div class="bar-track"><div class="bar-fill" id="parityCutBar" style="background:var(--rose);width:80%;"></div></div><span class="bar-pct" id="parityCutPct">—</span></div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:12px;">Ferrari, Ford, Bentley and Hyundai are easy to tell apart — high differentiation. Most airlines aren't — they compete on price.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXTRA B · BRAND PARITY EXAMPLES ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Objectives · the opposite of differentiation</p>
+            <h2>Brand parity: when everything looks the same</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-rose">
+            <span class="eyebrow rose">Airlines — high parity</span>
+            <p>Most consumers believe little real difference exists between carriers. With no point of difference, airlines are pushed to compete on <b style="color:var(--ink)">price</b>, plus coupons, premiums and contests that erode revenue per sale.</p>
+            <p style="margin-top:10px;font-size:13px;color:var(--muted);">Brand parity = every brand in a category is seen as interchangeable.</p>
+          </div>
+          <div class="panel tint-jade">
+            <span class="eyebrow">Automobiles — low parity</span>
+            <p>Ferrari, Ford, Bentley and Hyundai evoke instantly different images. Strong differentiation means these brands rarely have to win on price alone — the perceived gaps do the selling.</p>
+            <p style="margin-top:10px;font-size:13px;color:var(--ink-soft);"><b style="color:var(--ink)">Lesson for our cases:</b> Shiseido and TOTO both fight parity by owning a benefit rivals can't easily claim — Asian-skin expertise and toilet innovation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 16 · SECTION: CHALLENGES (LO4) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Learning Objective 4</p>
+            <h2>What makes international positioning hard</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:84ch;">The process is the same as at home — but four extra forces push back, each tracing to the environmental factors in Figure 7.1.</p>
+          <div class="four stretch grid">
+            <div class="panel tint-sky"><span class="eyebrow sky">Technology</span><p>Media bleeds across borders, so positioning must stay consistent. The digital divide changes who can even be reached.</p></div>
+            <div class="panel tint-rose"><span class="eyebrow rose">Country of origin</span><p>The "made in" fact can lift one brand and cap another, filtered through country image and consumer attitudes.</p></div>
+            <div class="panel tint-gold"><span class="eyebrow gold">Regulations</span><p>Each government holds sovereignty. Rules can block a benefit claim — or a whole market entry.</p></div>
+            <div class="panel tint-plum"><span class="eyebrow plum">Packaging &amp; labels</span><p>A product with parts from four countries raises the question: which origin goes on the label?</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 17 · MEDIA BLEED / TWIX — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker sky">Technology · Live Demo</p>
+            <h2>Media bleed forces consistency</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel pad-sm">
+              <p style="font-size:13.5px;">TV and radio signals from Italy reach Switzerland, Austria and France. When a brand uses <b>different names</b> across borders, travelers get confused and the position fractures. Mars renamed <b style="color:var(--gold)">Raider → Twix</b> across Europe for exactly this reason.</p>
+              <p style="font-size:13.5px;margin-top:10px;">Toggle the borders open and watch the confusion score climb — then unify the name to fix it.</p>
+              <div class="demo-bar" style="margin-top:12px;">
+                <button class="btn" id="bleedToggle">Open the borders ▶</button>
+                <button class="btn" id="bleedUnify">Unify the name</button>
+              </div>
+            </div>
+            <div class="status-strip" id="bleedStatus">Borders closed. Each market sees only its own ad — a different name in each country is invisible to consumers… for now.</div>
+          </div>
+          <div class="panel map-wrap" style="padding:12px;">
+            <svg class="viz" id="bleedMap" viewBox="0 0 440 340" height="340" style="width:100%;max-height:54vh;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 18 · DIGITAL DIVIDE & RELUCTANCE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker sky">Technology challenges</p>
+            <h2>The digital divide &amp; consumer reluctance</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel">
+            <span class="eyebrow sky">Digital divide</span>
+            <p>The gap in technology that limits a region's ability to develop. In ~three-quarters of low-income countries there are fewer than <b style="color:var(--ink)">15 PCs per 1,000 people</b>. Add ants eating hard drives and earthquakes cutting service — and how you position a computer changes entirely.</p>
+          </div>
+          <div class="panel">
+            <span class="eyebrow plum">Consumer reluctance</span>
+            <p>Mobile phones, sodas and solar arrays read as <em>innovations</em> to billions of emerging-market consumers — automatically foreign and new. In India, the toothpaste challenge isn't whitening gels; it's getting bottom-of-the-pyramid consumers to switch from toothpowder to toothpaste at all.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 19 · COO EXPLAINER ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Question 1 · Concept</p>
+            <h2>What is a country-of-origin effect?</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>The <b style="color:var(--ink)">country-of-origin effect</b> is the response a consumer has to a product because of their perception of its source country. It can <b style="color:var(--jade)">lift</b> a brand or <b style="color:var(--rose)">drag</b> it down, drawing on the <em>country image</em> — the stereotyped attitudes and knowledge people hold about a nation.</p>
+            <p style="margin-top:11px;font-size:13.5px;color:var(--muted)">Some evidence says origin can matter <b style="color:var(--ink-soft)">more than the brand name</b>: consumers pay a premium for goods from countries they admire, and origin shapes perceived quality and purchase risk.</p>
+          </div>
+          <div class="panel tint-sky">
+            <span class="eyebrow sky">Why it matters here</span>
+            <h3>Same product, different ceiling</h3>
+            <p>Switzerland signals quality engineering; France signals style; Japan signals technology. Most-developed countries enjoy positive images; less-developed ones struggle — exactly the lever our two cosmetics houses pull in opposite directions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 20 · COO SOURCES (Table 7.3) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Table 7.3</p>
+            <h2>Four sources of the origin effect</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <div class="four stretch grid">
+            <div class="panel tint-rose"><span class="eyebrow rose">Home country</span><p>The influence of the consumer's <b>own</b> country on their beliefs.</p></div>
+            <div class="panel tint-gold"><span class="eyebrow gold">Origin country</span><p>The country a consumer <b>generally associates</b> with this kind of product.</p></div>
+            <div class="panel tint-jade"><span class="eyebrow">Made-in country</span><p>The country printed on the <b>"made in"</b> label.</p></div>
+            <div class="panel tint-sky"><span class="eyebrow sky">Designed-in country</span><p>The country where the product was <b>designed</b>.</p></div>
+          </div>
+          <div class="panel solid">
+            <span class="eyebrow" style="color:#8fd6b8;">Together they create the effect</span>
+            <p>A Braun shaver designed in Germany, assembled in China, sold in a US Walmart pulls on all four at once — which is why the next slide lets you dial each attitude and watch the score move.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 21 · COO SIMULATOR — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Question 1 · Live Demo</p>
+            <h2>Country-of-origin effect simulator</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content" style="gap:12px;">
+          <p style="max-width:82ch;">Adjust how strongly a consumer holds each attitude — the gauges recompute a live <b>origin score</b> for each brand, showing how the <em>same</em> mindset pulls Estée Lauder (USA) and Shiseido (Japan) in different directions.</p>
+          <div class="demo-shell" style="gap:11px;">
+            <div class="demo-title-row">
+              <span class="demo-title">Set the consumer's mindset</span>
+              <span class="demo-hint">Drag the sliders · the verdicts update instantly</span>
+            </div>
+            <div class="coo-grid" style="grid-template-columns:.92fr 1.08fr;align-items:start;gap:16px;">
+              <div>
+                <div class="slider-row"><label>Pro-USA sentiment</label><input type="range" id="sUSA" min="0" max="100" value="62"><span class="slider-val" id="vUSA">62</span></div>
+                <div class="slider-row"><label>Pro-Japan / tech esteem</label><input type="range" id="sJPN" min="0" max="100" value="70"><span class="slider-val" id="vJPN">70</span></div>
+                <div class="slider-row"><label>"Asian = inferior" bias</label><input type="range" id="sBias" min="0" max="100" value="35"><span class="slider-val" id="vBias">35</span></div>
+                <div class="slider-row"><label>Ethnocentrism</label><input type="range" id="sEthno" min="0" max="100" value="40"><span class="slider-val" id="vEthno">40</span></div>
+                <div class="seg" id="marketSeg" style="margin-top:10px;">
+                  <button data-mkt="west" class="active">Western market</button>
+                  <button data-mkt="asia">Asian market</button>
+                </div>
+              </div>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="gauge-card">
+                  <div class="flag-line">
+                    <span class="flag" style="background:linear-gradient(135deg,#b22234 0 33%,#fff 33% 66%,#3c3b6e 66%);"></span>
+                    <strong style="font-family:var(--display);color:var(--rose);font-size:14px;">Estée Lauder · USA</strong>
+                  </div>
+                  <svg class="viz" id="gaugeUSA" viewBox="0 0 260 92" height="92"></svg>
+                  <div class="verdict" id="verdictUSA" style="margin-top:6px;font-size:13px;"></div>
+                </div>
+                <div class="gauge-card">
+                  <div class="flag-line">
+                    <span class="flag" style="background:#fff;position:relative;"><span style="position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:#bc002d;"></span></span>
+                    <strong style="font-family:var(--display);color:var(--jade);font-size:14px;">Shiseido · Japan</strong>
+                  </div>
+                  <svg class="viz" id="gaugeJPN" viewBox="0 0 260 92" height="92"></svg>
+                  <div class="verdict" id="verdictJPN" style="margin-top:6px;font-size:13px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 22 · HYUNDAI TIMELINE — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Country image · Live Demo</p>
+            <h2>Changing a country image: Hyundai</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:86ch;">Negative origin attitudes <em>can</em> be reversed — but slowly. Step through Hyundai's turnaround in the US market and watch the country-image meter climb. Some evidence says perceptions of quality can take up to <b style="color:var(--ink)">six years</b> to shift.</p>
+          <div class="demo-shell">
+            <div class="demo-bar">
+              <button class="btn" id="tlBack">◀ Back</button>
+              <button class="btn solid" id="tlNext">Advance ▶</button>
+              <span class="demo-hint" id="tlHint">Step 1 of 4 · 1986</span>
+            </div>
+            <div class="tl-track" id="tlTrack"></div>
+            <div class="tl-meter"><div class="tl-meter-fill" id="tlMeter"></div></div>
+            <div class="status-strip" id="tlStatus"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 23 · ATTITUDINAL FORCES (Table 7.4) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Table 7.4 · Live Demo</p>
+            <h2>Four attitudes that shape country image</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="grid" style="gap:11px;align-content:start;">
+            <p style="font-size:13.5px;">Marketers measure these to predict origin effects. Tap each to see the definition and a case from the chapter.</p>
+            <div class="demo-bar" id="forceBar"></div>
+          </div>
+          <div class="panel" id="forcePanel" style="align-content:center;display:grid;min-height:230px;">
+            <span class="eyebrow rose" id="forceEyebrow">Ethnocentrism</span>
+            <h3 id="forceTitle">"My country is better than others"</h3>
+            <p id="forceBody" style="margin-top:9px;">Consumers high in ethnocentrism pay more attention to country-of-origin labels and prefer products made at home. It can give local firms a built-in edge over foreign entrants.</p>
+            <p id="forceCase" style="margin-top:11px;font-size:13px;color:var(--muted);"><b style="color:var(--ink-soft)">In the chapter:</b> high-ethnocentrism markets make "buy local" pull against any imported brand.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 24 · REGULATIONS ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Regulations &amp; sovereignty</p>
+            <h2>Rules can block a position outright</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-gold">
+            <span class="eyebrow gold">Sovereignty</span>
+            <p>Every government holds <b style="color:var(--ink)">authority within its own borders</b>, and foreign businesses must follow its rules. That power can reach all the way into how a product is allowed to be positioned.</p>
+            <p style="margin-top:11px;"><b style="color:var(--ink)">Tropicana in Canada:</b> orange juice with added calcium is classified not as a food but as a <em>drug</em> — every container needs a drug identification number. Try positioning "tasty, healthy juice" when the label carries a drug number.</p>
+          </div>
+          <div class="panel">
+            <span class="eyebrow rose">For our cases</span>
+            <ul class="list rose" style="margin-top:6px;">
+              <li><b>Cosmetics:</b> whitening and anti-aging claims face different limits market to market — a benefit you can lead with in one country may be banned in another.</li>
+              <li><b>TOTO:</b> water-use, electrical and plumbing codes vary by country, shaping which features can even be sold and how the green story is told.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 25 · LABEL BUILDER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Table 7.6 · Live Demo</p>
+            <h2>Which "country of origin" goes on the label?</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel pad-sm">
+              <p style="font-size:13.5px;">A salmon caught in Canada, deboned in Thailand, shelved in Brazil has three possible origins. Build a product's supply chain and see which US label wording it qualifies for.</p>
+              <div class="build-slot" style="margin-top:13px;"><span class="lbl">Parts from</span><div class="opt-row" id="labParts"></div></div>
+              <div class="build-slot"><span class="lbl">Assembled in</span><div class="opt-row" id="labAssembled"></div></div>
+              <div class="build-slot"><span class="lbl">Designed in</span><div class="opt-row" id="labDesigned"></div></div>
+            </div>
+          </div>
+          <div class="grid" style="gap:12px;align-content:center;">
+            <div class="label-canvas" id="labCanvas">
+              <span class="label-note">Pick options to see the label</span>
+            </div>
+            <div class="status-strip" id="labStatus">The US allows six wordings: <b>Product of, Made in, Designed in, Packaged in, Assembled in, Certified made in</b> — each with its own legal trigger.</div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 26 · SECTION: METHODS (LO5) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker sky">Learning Objective 5</p>
+            <h2>The steps of product positioning</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <div class="pipeline">
+            <div class="step"><span class="num">01</span><strong>Identify targets</strong><span>The consumer groups whose perceptions form the brand's position. A brand can be well-positioned in one and not another.</span></div>
+            <div class="step"><span class="num">02</span><strong>Analyze competition</strong><span>Map every level of rivalry inside the target market — product, line, brand, company, industry.</span></div>
+            <div class="step"><span class="num">03</span><strong>Find points of difference</strong><span>Survey attitudes across tangible and intangible benefits; use positioning maps to see the gaps.</span></div>
+            <div class="step"><span class="num">04</span><strong>Enhance or reposition</strong><span>Usually reinforce the existing position; reposition only when circumstances demand a radical change.</span></div>
+          </div>
+          <div class="two stretch grid">
+            <div class="panel tint-jade">
+              <span class="eyebrow">Tangible vs. intangible</span>
+              <p>Brazil's <b style="color:var(--ink)">Guaraná</b> soda gives tangible benefits (taste, caffeine energy) and intangible ones (prestige, patriotic pride, local connection). Most products carry both — and positioning maps help untangle them.</p>
+            </div>
+            <div class="panel tint-sky">
+              <span class="eyebrow sky">Price signals through the target</span>
+              <p>Italy's Tod's positions as high-quality, high-price for affluent global buyers. Toyota — bigger, more price-sensitive — must avoid a price that signals more quality than its target believes it can afford.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 27 · COMPETITION LADDER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker sky">Five levels of competition · Live Demo</p>
+            <h2>Who are you really competing with?</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:10px;align-content:start;">
+            <p style="font-size:13.5px;">Nearly every product faces five levels of competition at once. Tap a rung to see a real example — and how it changes the positioning question.</p>
+            <div class="ladder" id="ladder"></div>
+          </div>
+          <div class="panel" id="ladderPanel" style="align-content:center;display:grid;min-height:240px;">
+            <span class="eyebrow sky" id="ladderLevel">Product vs. product</span>
+            <h3 id="ladderTitle">A buyer weighs a Camry against a Sonata</h3>
+            <p id="ladderBody" style="margin-top:9px;">A product first competes with similar products. In the UK, 8,500+ fish-and-chip shops — eight for every McDonald's — make it the national takeout. Here, watch quality, product differences and price at the item level.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 28 · 7-11 INTERNATIONAL INCIDENT ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">International Incident</p>
+            <h2>When the origin you think you know is wrong</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>You're scouting franchise partners in Mexico for <b style="color:var(--ink)">7-Eleven</b>. A businessman worries that partnering with a US chain could hurt him given anti-US sentiment after the 2016 election. The twist: 7-Eleven is actually a <b style="color:var(--jade)">Japanese</b> company.</p>
+            <p style="margin-top:11px;font-size:13.5px;color:var(--muted)">Do you correct him? Does Mexico's high power-distance culture change how you should respond? Even a <em>false</em> origin perception can constrain a market entry — which is the whole point of country-of-origin effects.</p>
+          </div>
+          <div class="panel tint-plum" style="align-content:center;display:grid;">
+            <span class="eyebrow plum">The lesson</span>
+            <h3>Perception &gt; fact</h3>
+            <p>Origin effects run on what consumers <em>believe</em> the source country is — not on the corporate registration. Managing that belief is a positioning task.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 29 · HIGH TOUCH vs HIGH TECH ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Question 2 · Concept</p>
+            <h2>High touch, high tech — or both?</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>The textbook's own discussion question asks the best positioning strategy for Shiseido in Asia: <em>high touch, high tech, or both?</em></p>
+            <p style="margin-top:11px;"><b style="color:var(--jade)">High touch</b> sells feeling — confidence, joy, attractiveness — through human interaction. Cosmetics exist to make the user <b>feel</b> a certain way, so this fits the category.</p>
+            <p style="margin-top:11px;"><b style="color:var(--sky)">High tech</b> sells advanced R&amp;D and ingredient science — the "anti-aging, technologically advanced" story Japan's country image already supports.</p>
+          </div>
+          <div class="panel tint-jade">
+            <span class="eyebrow">Our position</span>
+            <h3>Shiseido leans high touch</h3>
+            <p>Its trained beauty counselors advise on color coordination and moisture — selling pleasure and personal care, not spec sheets. One counselor says, "It's a real delight to see my customers become happy." Global competitor L'Oréal uses this emotional strategy too.</p>
+            <p style="margin-top:10px;font-size:13.5px;color:var(--muted);">The next slide lets you place this on a real positioning map.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 30 · POSITIONING MAP — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Figures 7.2 / 7.3 · Live Demo</p>
+            <h2>Build the positioning map</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel" style="padding:16px;">
+              <h4>How to use it</h4>
+              <p style="margin-top:8px;font-size:13.5px;">Switch the axes, then <b>drag any brand dot</b> to reposition it and watch the read-out. This is the Chapter 7 positioning map made interactive — price–quality (Fig 7.2) or touch–tech for the cosmetics case.</p>
+              <span class="eyebrow" style="margin-top:14px;">Axis mode</span>
+              <div class="seg" id="mapSeg" style="margin-top:2px;">
+                <button data-map="pq" class="active">Price · Quality</button>
+                <button data-map="tt">Touch · Tech</button>
+              </div>
+              <div class="legend" style="margin-top:14px;" id="mapLegend"></div>
+            </div>
+            <div class="status-strip" id="mapStatus">Drag <b>Shiseido</b> toward the upper-right to claim a premium, high-touch position.</div>
+          </div>
+          <div class="panel map-wrap" style="padding:14px;">
+            <svg class="viz" id="posMap" viewBox="0 0 520 420" height="440" style="width:100%;max-height:62vh;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 31 · SHARE OF MIND/HEART — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Figure 7.4 · Live Demo</p>
+            <h2>Share of mind × share of heart</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel" style="padding:16px;">
+              <p style="font-size:13.5px;"><b style="color:var(--ink)">Share of mind</b> = awareness — does the brand spring to mind? <b style="color:var(--rose)">Share of heart</b> = emotional pull — relationships, memories, loyalty. The strongest brands score high on both (think Vegemite in Australia).</p>
+              <span class="eyebrow" style="margin-top:14px;">Pick a market</span>
+              <div class="seg" id="heartSeg" style="margin-top:2px;flex-wrap:wrap;">
+                <button data-mkt="japan" class="active">Japan</button>
+                <button data-mkt="asia">Other Asia</button>
+                <button data-mkt="west">Western</button>
+              </div>
+              <p style="margin-top:12px;font-size:13px;color:var(--muted);" id="heartNote"></p>
+            </div>
+            <div class="status-strip" id="heartStatus">In its home market, Shiseido sits top-right — the cultural-icon zone.</div>
+          </div>
+          <div class="panel map-wrap" style="padding:14px;">
+            <svg class="viz" id="heartMap" viewBox="0 0 460 400" height="430" style="width:100%;max-height:62vh;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 32 · REPOSITIONING ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Enhance or reposition</p>
+            <h2>Repositioning is a whole-company act</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel">
+            <p>Most of the time marketers <b style="color:var(--jade)">enhance</b> an existing position — consistency is the prize. <b style="color:var(--rose)">Repositioning</b> — changing perceptions of a brand relative to rivals — is reserved for when circumstances demand a radical change, and it must reach every department, not just marketing.</p>
+            <ul class="list" style="margin-top:13px;">
+              <li><b>Nissan</b> sat weak on both speed and safety; the fix is real safety engineering, PR on new test results, and a company-wide focus — then the map moves.</li>
+              <li><b>Tata Nano</b> went from a $2,500 austere Indian car to a reinforced, air-bagged, upgraded model for Britain — same name, a radically different position.</li>
+            </ul>
+          </div>
+          <div class="panel tint-jade" style="align-content:center;display:grid;">
+            <span class="eyebrow">The slow truth</span>
+            <h3>Up to six years</h3>
+            <p>Hyundai is the textbook's success story — cheap-and-low-quality to a quality position. But evidence suggests consumer perceptions of quality can take up to six years to shift. Repositioning is never a quick fix.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 33 · BOTTOM OF THE PYRAMID ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Bottom-of-the-pyramid positioning</p>
+            <h2>The premium-brand trap</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>For BOP markets the challenge isn't differentiation — consumers often already know the product. The problem is that a strong <b style="color:var(--ink)">premium position signals a high price</b>, so people assume they can't afford it. The fix: reposition as <em>attainable</em> on price without losing the quality differentiation — sometimes via a new brand.</p>
+            <p style="margin-top:11px;font-size:13.5px;color:var(--muted)">Positioning here also means using local salespeople to cut selling cost — who then become advocates.</p>
+          </div>
+          <div class="panel tint-gold" style="align-content:center;display:grid;">
+            <span class="eyebrow gold">Tata's two answers</span>
+            <p><b style="color:var(--ink)">Taj</b> hotels = luxury. <b style="color:var(--ink)">Ginger</b> hotels = "smart basic," highly functional, no frills, aimed squarely at BOP consumers. Same group, a separate brand positioned for a different wallet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXTRA C · SUSTAINABILITY BRIDGE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Sustainability &amp; Positioning</p>
+            <h2>Green as a point of difference</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>Positioning a company or product as more environmentally conscious carves out a distinct space in consumers' minds — and sustainable practices are popular worldwide. But the payoff has bred <b style="color:var(--ink)">greenwashing</b>: exaggerating or fabricating green activity, treating sustainability as a fad rather than a core value.</p>
+            <p style="margin-top:11px;">Authentic, well-communicated green programs earn belief and acclaim. The warning in the chapter: as <em>everyone</em> goes green, the advantage shrinks — so the claim has to be real.</p>
+          </div>
+          <div class="panel tint-jade">
+            <span class="eyebrow">TOTO connects here</span>
+            <h3>The Washlet is positioned as green</h3>
+            <p>By eliminating toilet paper and cutting water use ~20% with the dual-flush Aquia, TOTO frames innovation <b>and</b> sustainability as one story. The next-section detector lets you separate honest green claims from the seven deadly "sins."</p>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== 34 · SUSTAINABILITY & GREENWASHING DETECTOR — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Sustainability · Live Demo</p>
+            <h2>Greenwashing detector</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content top">
+          <p style="max-width:88ch;">A sustainable position differentiates — but it invites <b style="color:var(--ink)">greenwashing</b>: exaggerating or fabricating green activity. Tap each marketing claim to judge whether it's a genuine green message or one of the textbook's "seven deadly sins."</p>
+          <div class="demo-shell">
+            <div class="grid two" id="greenGrid" style="gap:11px;"></div>
+            <div class="status-strip" id="greenStatus">Revealed <b id="greenCount">0</b> / 6. The seven sins: hidden trade-off, no proof, vagueness, worshipping false labels, irrelevance, lesser of two evils, and fibbing.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXTRA D · ETHICS ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Ethical Issues in Positioning</p>
+            <h2>Two ethical tensions to hold</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-plum">
+            <span class="eyebrow plum">① Driving consumption</span>
+            <p>Positioning can push people to buy things they don't need, or to <b style="color:var(--ink)">envy</b> those who can afford them. Critics argue it can amplify envy and greed by making status the product.</p>
+          </div>
+          <div class="panel tint-rose">
+            <span class="eyebrow rose">② Body image &amp; self-image</span>
+            <p>When products promise consumers will become "younger, prettier, more popular," positioning on social status has been criticized as a driver of <b style="color:var(--ink)">low self-esteem</b>. The cosmetics category sits squarely in this debate.</p>
+            <p style="margin-top:10px;font-size:13px;color:var(--ink-soft);">The chapter's counsel: differentiate on real benefits and use, not on unrealistic hopes for appearance or standing.</p>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 35 · SECTION: CASE 7-2 COSMETICS ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Case 7-2 · Cosmetics</p>
+            <h2>Two prestige houses, two origin stories</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-rose">
+            <div class="flag-line">
+              <span class="flag" style="background:linear-gradient(135deg,#b22234 0 33%,#fff 33% 66%,#3c3b6e 66%);"></span>
+              <h3 style="color:var(--rose)">Estée Lauder · USA</h3>
+            </div>
+            <p>Founded in New York. Focuses on prestige brands — Estée Lauder, Clinique, MAC — sold through upmarket department stores. Growth in China comes from awareness-building in tier-two and tier-three cities as tier-one matures.</p>
+            <p style="margin-top:10px;"><b style="color:var(--ink)">Tension in the case:</b> one analyst warns it may be "too narrow" and too top-end; CEO William Lauder counters that the brand is <em>aspirational luxury at an affordable price</em>.</p>
+          </div>
+          <div class="panel tint-jade">
+            <div class="flag-line">
+              <span class="flag" style="background:#fff;position:relative;"><span style="position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:#bc002d;"></span></span>
+              <h3 style="color:var(--jade)">Shiseido · Japan</h3>
+            </div>
+            <p>Japan's second-largest cosmetics company. Domestic sales grow only ~2% a year, so CEO Shinzo Maeda says "the need to globalize has come at an accelerated pace."</p>
+            <p style="margin-top:10px;"><b style="color:var(--ink)">Its edge:</b> a reputation for understanding skin issues specific to Asian women, advanced R&amp;D, and trained beauty counselors who advise on color, moisture and coordination — the high-touch selling that works in Japan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 36 · THE QUESTIONS ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Assignment</p>
+            <h2>The two questions we answered</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-gold">
+            <span class="eyebrow gold">Question 1</span>
+            <h3>Country-of-origin effects</h3>
+            <p>Research Estée Lauder's and Shiseido's brand and origin country. Name one <b style="color:var(--jade)">positive</b> and one <b style="color:var(--rose)">negative</b> country-of-origin effect for each brand.</p>
+            <p style="margin-top:12px;color:var(--muted);font-size:13.5px;">→ Answered on the next two slides, building on the COO simulator.</p>
+          </div>
+          <div class="panel tint-plum">
+            <span class="eyebrow plum">Question 2</span>
+            <h3>Positioning strategy &amp; its risks</h3>
+            <p>Discuss the positioning strategy Shiseido adopts <b>and</b> the challenges it might encounter when trying to maintain a consistent position globally.</p>
+            <p style="margin-top:12px;color:var(--muted);font-size:13.5px;">→ Built from the positioning map and share-of-heart demos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 37 · ANSWER Q1 ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker gold">Question 1 · Our Answer</p>
+            <h2>One positive, one negative — for each</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel tint-rose">
+            <div class="flag-line">
+              <span class="flag" style="background:linear-gradient(135deg,#b22234 0 33%,#fff 33% 66%,#3c3b6e 66%);"></span>
+              <h3 style="color:var(--rose)">Estée Lauder · USA</h3>
+            </div>
+            <div class="coo-effect">
+              <div class="effect-row"><span class="badge pos">Positive</span><span>The USA is seen as a <b style="color:var(--ink)">wealthy</b> country, so the product can read as richer and higher quality.</span></div>
+              <div class="effect-row"><span class="badge neg">Negative</span><span>The USA can be seen as <b style="color:var(--ink)">greedy</b>, so a product from there could be perceived as corrupt or purely commercial.</span></div>
+            </div>
+          </div>
+          <div class="panel tint-jade">
+            <div class="flag-line">
+              <span class="flag" style="background:#fff;position:relative;"><span style="position:absolute;inset:0;margin:auto;width:11px;height:11px;border-radius:50%;background:#bc002d;"></span></span>
+              <h3 style="color:var(--jade)">Shiseido · Japan</h3>
+            </div>
+            <div class="coo-effect">
+              <div class="effect-row"><span class="badge pos">Positive</span><span>Japan is seen as <b style="color:var(--ink)">technologically advanced</b>, so the product can read as more up-to-date and innovative.</span></div>
+              <div class="effect-row"><span class="badge neg">Negative</span><span>In the Western world many Asian brands are wrongly judged <b style="color:var(--ink)">inferior</b>, which can drag perceived makeup quality down.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 38 · CHALLENGES (Q2 concept) ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Question 2 · Concept</p>
+            <h2>Why a consistent global position is hard</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content scroll">
+          <div class="three stretch grid">
+            <div class="panel tint-gold"><span class="eyebrow gold">Income &amp; price signals</span><p>A premium position signals a high price. Asian consumers often pay it when they believe in long-term benefit — but a different segment can read that same price as <em>unaffordable</em>.</p></div>
+            <div class="panel tint-sky"><span class="eyebrow sky">Media bleed</span><p>TV and digital cross borders. A high-touch luxury message in one country can clash with a value message in another — the same trap that made Mars unify Raider into Twix.</p></div>
+            <div class="panel tint-rose"><span class="eyebrow rose">Country image at the gate</span><p>In Western markets the "Asian = inferior" bias can cap Shiseido's perceived quality, forcing extra spend to overcome a perception it never created.</p></div>
+          </div>
+          <div class="two stretch grid">
+            <div class="panel tint-plum"><span class="eyebrow plum">Regulations &amp; labeling</span><p>Each government holds sovereignty. Rules can block a benefit claim — whitening or anti-aging claims face different limits market to market.</p></div>
+            <div class="panel tint-jade"><span class="eyebrow">Segment drift</span><p>Shiseido's strength is deep knowledge of <b>Asian women's</b> skin. Carrying that exact position into new demographics risks diluting the very expertise that differentiates it.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 39 · STRATEGY MATCHER — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Check Your Understanding · Live Demo</p>
+            <h2>Match the move to the concept</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:84ch;">Pick a marketing move on the left, then the Chapter 7 concept it illustrates on the right. Correct pairs lock in green — tying the case actions back to the glossary.</p>
+          <div class="demo-shell">
+            <div class="match-grid">
+              <div class="match-col">
+                <h4 style="color:var(--jade);">Move from the case</h4>
+                <div class="chip-stack" id="moveStack"></div>
+              </div>
+              <div class="match-col">
+                <h4 style="color:var(--rose);">Chapter 7 concept</h4>
+                <div class="chip-stack" id="conceptStack"></div>
+              </div>
+            </div>
+            <div class="status-strip" id="matchStatus">Score: <b id="matchScore">0</b> / 5 matched. Select a move, then its concept.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 40 · ANSWER Q2 ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Question 2 · Our Answer</p>
+            <h2>Strategy &amp; the challenges, in full</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel tint-jade">
+            <span class="eyebrow">The positioning strategy</span>
+            <p>Cosmetics exist to make the user <b>feel</b> more confident, happy, attractive and approachable. Shiseido adopts a <b style="color:var(--jade)">high-touch</b> strategy — linking products to joy and pleasure rather than technical information. Its global competitor L'Oréal uses this effectively. Shiseido is also deeply knowledgeable about the <b>Asian-women</b> market segment, so it's smart to use that position to penetrate new regions (many countries have substantial Asian populations) and expand from there.</p>
+          </div>
+          <div class="panel tint-rose">
+            <span class="eyebrow rose">The challenge</span>
+            <p>Maintaining this position globally could be challenging depending on <b style="color:var(--ink)">income levels</b>. Asian populations are less influenced by high prices when they believe a product benefits them long-term — but that advantage could become a problem once Shiseido branches into <b>different market segments</b> whose price sensitivity and beauty expectations differ.</p>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 41 · SECTION: TOTO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Case 7 · Assigned</p>
+            <h2>TOTO: positioning plumbing globally</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel tint-jade">
+            <span class="eyebrow">The company</span>
+            <p>Founded in Japan in 1917 — "TOTO" is short for <em>Toyo Toki</em>. The world's largest toilet maker at <b style="color:var(--ink)">7 million units a year</b>. It runs a complete plumbing line but is known for high-end, innovative toilets, and holds one consistent position everywhere: the <b style="color:var(--jade)">leader in innovation</b>.</p>
+          </div>
+          <div class="grid" style="gap:12px;align-content:center;">
+            <div class="grid three" style="gap:12px;">
+              <div class="panel pad-sm"><span class="big-number jade">5%</span><span class="label">of revenue into R&amp;D</span></div>
+              <div class="panel pad-sm"><span class="big-number plum">1,500</span><span class="label">engineers on staff</span></div>
+              <div class="panel pad-sm"><span class="big-number gold">$5,900</span><span class="label">price of the Neorest — "world's most expensive toilet"</span></div>
+            </div>
+            <div class="panel solid">
+              <span class="eyebrow" style="color:#8fd6b8;">The anchor product</span>
+              <p>The <b style="color:#fff;">Washlet</b> — a patented automated cleaning nozzle — launched 1980, 18M units sold, 60% share in Japan. Innovative <em>and</em> green: it eliminates paper waste.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 42 · TOTO POSITION ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">TOTO's position</p>
+            <h2>One position, carried to seven markets</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="panel">
+            <p>With over 70% of Japanese households using its products, TOTO needs global growth. It targets the <b style="color:var(--ink)">high-end "global" segment</b> and emphasizes <b style="color:var(--jade)">innovation + sustainability</b> consistently everywhere it goes — the textbook's ideal of one position across markets.</p>
+            <p style="margin-top:11px;font-size:13.5px;color:var(--muted)">Green credentials are real: the Aquia dual-flush (1.6 / 0.9 gal) saves ~20% over an ultra-low-flow toilet; TOTO also invented the tankless toilet for less material waste.</p>
+          </div>
+          <div class="panel tint-jade" style="align-content:center;display:grid;">
+            <span class="eyebrow">Operates in</span>
+            <div class="terms" style="margin-top:4px;">
+              <span class="term">Japan</span><span class="term">China</span><span class="term">Taiwan</span><span class="term">Thailand</span><span class="term">United States</span><span class="term">Indonesia</span><span class="term">Vietnam</span><span class="term">India</span>
+            </div>
+            <p style="margin-top:13px;font-size:13px;color:var(--muted)">Same innovation-and-green position in each — the consistency the chapter recommends, with all the risks the next slides explore.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 43 · WASHLET RESISTANCE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker rose">Consumer reluctance · TOTO</p>
+            <h2>Selling the Washlet to America</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <p>The Washlet faces a cultural taboo in the US, so TOTO took a <b style="color:var(--ink)">long-term</b> view — exactly the reluctance challenge from Chapter 7. Its campaign compared the idea to dirty dishes: <em>"Would you use toilet paper to clean dishes?"</em> A Times Square billboard read "Clean is happy. No ifs, ands, or…"</p>
+            <p style="margin-top:11px;font-size:13.5px;color:var(--muted)">Japan saw the same resistance in the early 1980s, met with "Oshiri datte arattehoshii" — even buttocks want to be cleaned.</p>
+          </div>
+          <div class="panel tint-rose" style="align-content:center;display:grid;">
+            <span class="eyebrow rose">The critics' counter</span>
+            <h3>Maybe it's not taboo — it's time</h3>
+            <p>Critics argue Americans focus on convenience over technology and may simply settle for the speed of toilet paper. That's a positioning risk no single campaign removes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 44 · TOTO GREEN-PRICE MAP — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">TOTO Q3 · Live Demo</p>
+            <h2>Map TOTO on green vs. price</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-left" style="align-items:center;">
+          <div class="grid" style="gap:12px;align-content:start;">
+            <div class="panel pad-sm">
+              <p style="font-size:13.5px;">The case asks for a positioning map using <b>green</b> and <b>price</b>. Drag each brand to where you think it sits. TOTO's whole strategy is to own the <b style="color:var(--jade)">high-green, high-price</b> corner — premium and sustainable at once.</p>
+            </div>
+            <div class="status-strip" id="totoStatus">Drag <b>TOTO</b> to the upper-right: expensive <em>and</em> genuinely water-saving — the position it defends globally.</div>
+          </div>
+          <div class="panel map-wrap" style="padding:14px;">
+            <svg class="viz" id="totoMap" viewBox="0 0 520 420" height="440" style="width:100%;max-height:62vh;"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 45 · TOTO CHALLENGES + REPOSITION ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">TOTO Q1, Q2 &amp; Q5 · Our Answer</p>
+            <h2>Consistency, regulation &amp; when to reposition</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content scroll">
+          <div class="three stretch grid">
+            <div class="panel tint-rose"><span class="eyebrow rose">Q1 · Consistency challenges</span><p>Cultural taboo and reluctance (the Washlet in the US), country-image assumptions about Japanese tech, and income differences across seven very different markets all strain one global position.</p></div>
+            <div class="panel tint-gold"><span class="eyebrow gold">Q2 · Regulation</span><p>Sovereignty bites hard in plumbing: water-efficiency standards, electrical safety codes for heated/electronic features, and building regulations differ by country — shaping which models can even be sold.</p></div>
+            <div class="panel tint-jade"><span class="eyebrow">Q5 · When to reposition</span><p>Only if competitors successfully copy innovation <em>and</em> green — collapsing TOTO's differentiation into brand parity. Then it might shift to a new attribute (luxury, health-sensing, or design), and share of mind / heart would matter to pick one consumers already feel.</p></div>
+          </div>
+          <div class="two stretch grid">
+            <div class="panel tint-sky"><span class="eyebrow sky">Q4 · Other segment factors</span><p>Beyond "high-end," TOTO could segment on tech-enthusiasts, eco-conscious buyers, aging populations needing accessibility, the hospitality industry (hotels, airports), and health-monitoring users for its medical-sensor toilets.</p></div>
+            <div class="panel"><span class="eyebrow plum">The throughline</span><p>TOTO is the chapter's clean illustration of <b style="color:var(--ink)">consistent global positioning</b>: one differentiated position, defended market to market, with repositioning held in reserve until the differentiation is truly threatened.</p></div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 46 · GLOSSARY GAME — DEMO ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker plum">Review · Live Demo</p>
+            <h2>Glossary quick-fire</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content">
+          <p style="max-width:84ch;">One definition at a time — tap the term it defines. The deck tracks your streak through every key Chapter 7 term.</p>
+          <div class="demo-shell">
+            <div class="demo-title-row">
+              <span class="demo-title" id="quizPrompt">Loading…</span>
+              <span class="demo-hint" id="quizProgress">0 / 0</span>
+            </div>
+            <div class="quiz-opts" id="quizOpts"></div>
+            <div class="status-strip" id="quizStatus">Score: <b id="quizScore">0</b>. Tap the term that matches the definition above.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 47 · THE CODE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Under the Hood</p>
+            <h2>The code that drives this deck</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content two stretch">
+          <div class="panel" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 18px 0;"><span class="eyebrow">Country-of-origin score model</span></div>
+            <pre class="code" style="border-radius:0;margin-top:10px;"><span class="c">// Same attitudes, opposite pull on each brand</span>
+<span class="k">function</span> <span class="f">originScore</span>(a, brand, market) {
+  <span class="k">let</span> s = <span class="n">50</span>;
+  <span class="k">if</span> (brand === <span class="s">"USA"</span>) {
+    s += a.proUSA * <span class="n">0.40</span>;       <span class="c">// wealth -> quality</span>
+    s -= a.ethnocentrism * <span class="n">0.25</span>; <span class="c">// "buy local"</span>
+    <span class="k">if</span> (market === <span class="s">"asia"</span>) s -= <span class="n">4</span>;
+  } <span class="k">else</span> {                        <span class="c">// Japan</span>
+    s += a.proJapan * <span class="n">0.42</span>;      <span class="c">// tech esteem</span>
+    <span class="k">if</span> (market === <span class="s">"west"</span>)
+      s -= a.asianBias * <span class="n">0.45</span>;    <span class="c">// inferiority bias</span>
+    <span class="k">else</span> s += <span class="n">6</span>;                <span class="c">// home-region lift</span>
+  }
+  <span class="k">return</span> <span class="f">clamp</span>(s, <span class="n">0</span>, <span class="n">100</span>);
+}</pre>
+          </div>
+          <div class="grid" style="gap:14px;align-content:start;">
+            <div class="panel">
+              <h4>All vanilla — zero dependencies</h4>
+              <ul class="list" style="margin-top:11px;">
+                <li>Every chart is hand-drawn <b>SVG</b> built with the DOM API — no libraries to load.</li>
+                <li>Drag, sliders, sorting and matching use plain <b>pointer &amp; input events</b>.</li>
+                <li>State lives in JS variables, so it runs offline straight from the file.</li>
+              </ul>
+            </div>
+            <div class="panel solid">
+              <span class="eyebrow" style="color:#8fd6b8;">14 live demos in one file</span>
+              <p style="color:#cfe6d4;">Context wheel · statement builder · approach clicker · approach matcher · global-brands table · parity slider · media-bleed map · COO simulator · Hyundai timeline · attitudinal forces · label builder · competition ladder · positioning maps · share-of-heart · greenwashing detector · strategy matcher · TOTO map · glossary game. Nothing is pre-rendered video — you're interacting with the real models.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 48 · REVIEW QUESTIONS ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Chapter 7 · Review</p>
+            <h2>The chapter in eight answers</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content scroll">
+          <div class="two stretch grid">
+            <div class="panel pad-sm"><span class="eyebrow">Positioning</span><p>The perception of a brand relative to competitors. Its two elements: how customers view it, and its standing vs. rivals.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow rose">Differentiation → equity</span><p>A unique benefit that applies across segments builds brand equity — the power to charge more and earn loyalty.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow gold">Brand parity</span><p>When all brands look the same, competition collapses to price. Airlines suffer it; strong car brands escape it.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow plum">Country-of-origin</span><p>A consumer's response to a product because of its perceived source country — positive or negative, built on country image.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow sky">Attitudes</span><p>Ethnocentrism (mine is better), animosity (conflict-driven anger), nationalism (pride/devotion), religiosity (degree of religious influence).</p></div>
+            <div class="panel pad-sm"><span class="eyebrow">Maps</span><p>Plot brands on two perception axes to reveal points of difference; share of mind (awareness) and heart (emotion) add a second lens.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow rose">Repositioning</span><p>A whole-company change of perception, used sparingly — and it can take up to six years to land.</p></div>
+            <div class="panel pad-sm"><span class="eyebrow gold">Greenwashing</span><p>Exaggerating green activity. The seven sins run from hidden trade-off to outright fibbing.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 49 · CLOSE ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Wrap-up</p>
+            <h2>What the chapter teaches</h2>
+          </div>
+          <div class="slide-no"></div>
+        </header>
+        <div class="content split-wide stretch">
+          <div class="panel">
+            <ul class="list" style="gap:14px;">
+              <li><b>Country of origin is a lever, not a label.</b> The same "Made in" fact lifts one brand and caps another depending on the market's attitudes.</li>
+              <li><b>Shiseido's edge is high touch + Asian-skin expertise.</b> Emotional, counselor-led selling fits what cosmetics are really for.</li>
+              <li><b>TOTO proves consistency can win.</b> One differentiated position — innovation + green — defended in seven markets, with repositioning held in reserve.</li>
+              <li><b>Consistency is the prize and the trap.</b> It cuts cost and confusion, but income, regulation, media bleed and segment drift all push back.</li>
+            </ul>
+          </div>
+          <div class="grid" style="gap:14px;align-content:center;">
+            <div class="panel tint-jade" style="text-align:center;">
+              <span class="big-number jade">One position</span>
+              <span class="label">applied consistently — the chapter's core advice</span>
+            </div>
+            <div class="panel solid" style="text-align:center;">
+              <span class="brandmark" style="font-size:17px;color:var(--mint);">MKTG&nbsp;416 · Group 5 · <span style="color:var(--rose)">Chapter 7</span></span>
+              <p style="margin-top:8px;color:#9fc0a8;font-size:13px;">International Positioning · Cosmetics Giants &amp; TOTO · a live, interactive deck</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="controls">
+      <span class="brandmark">MKTG&nbsp;416 · <span>Ch 7</span></span>
+      <button class="nav-btn" id="prev" aria-label="Previous slide">&lsaquo;</button>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <button class="nav-btn" id="next" aria-label="Next slide">&rsaquo;</button>
+      <div class="dots" id="dots"></div>
+      <span class="counter" id="counter">1 / 49</span>
+    </nav>
+  </div>
+  <script>
+  (function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const tooltip = $("tooltip");
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      tooltip.style.left = (evt.clientX + 14) + "px";
+      tooltip.style.top = (evt.clientY + 14) + "px";
+    }
+    function hideTip() { tooltip.style.display = "none"; }
+
+    /* ===== ROADMAP DATA (also drives section dots) ===== */
+    const sections = [
+      { num: "01", title: "Foundations", sub: "What creates a position · STP · the context wheel", slide: 3 },
+      { num: "02", title: "Seven approaches", sub: "The positioning toolkit + worked examples", slide: 8 },
+      { num: "03", title: "Position as asset", sub: "Differentiation, brand equity & parity", slide: 12 },
+      { num: "04", title: "The challenges", sub: "Tech, country-of-origin, regulation, labels", slide: 15 },
+      { num: "05", title: "The methods", sub: "Competition, maps, repositioning, BOP, green", slide: 25 },
+      { num: "06", title: "Case · Cosmetics", sub: "Estée Lauder × Shiseido — both questions", slide: 34 },
+      { num: "07", title: "Case · TOTO", sub: "Positioning plumbing products globally", slide: 40 },
+      { num: "08", title: "Review & game", sub: "Glossary quick-fire, the code, wrap-up", slide: 45 }
+    ];
+
+    /* ===== NAVIGATION ===== */
+    const slides = [...document.querySelectorAll(".slide")];
+    const dotsWrap = $("dots");
+    const progressBar = $("progressBar");
+    const counter = $("counter");
+    let current = 0;
+    const sectionStarts = sections.map((s) => s.slide);
+
+    slides.forEach((slide, i) => {
+      const no = slide.querySelector(".slide-no");
+      if (no) no.textContent = String(i + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+      const dot = document.createElement("button");
+      dot.className = "dot-nav" + (i === 0 ? " active" : "") + (sectionStarts.includes(i) ? " section" : "");
+      dot.setAttribute("aria-label", "Go to slide " + (i + 1));
+      dot.addEventListener("click", () => go(i));
+      dotsWrap.appendChild(dot);
+    });
+
+    function go(index) {
+      current = clamp(index, 0, slides.length - 1);
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      [...dotsWrap.children].forEach((d, i) => d.classList.toggle("active", i === current));
+      progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+      counter.textContent = (current + 1) + " / " + slides.length;
+      onEnter(current);
+    }
+
+    $("prev").addEventListener("click", () => go(current - 1));
+    $("next").addEventListener("click", () => go(current + 1));
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+      if (e.key === "Home") go(0);
+      if (e.key === "End") go(slides.length - 1);
+    });
+
+    /* slide index lookup by a unique element it contains */
+    function slideIndexOf(elId) {
+      const el = $(elId);
+      if (!el) return -1;
+      const sec = el.closest(".slide");
+      return slides.indexOf(sec);
+    }
+    const IDX = {};
+    function onEnter(i) {
+      if (i === IDX.wheel) drawWheel();
+      if (i === IDX.posMap) drawPosMap();
+      if (i === IDX.heartMap) drawHeartMap();
+      if (i === IDX.coo) updateCOO();
+      if (i === IDX.bleed) drawBleed();
+      if (i === IDX.toto) drawTotoMap();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fitSlide(slides[i]);
+        setTimeout(() => fitSlide(slides[i]), 60);
+      }));
+    }
+
+    function fitSlide(slide) {
+      if (!slide) return;
+      const content = slide.querySelector(".content");
+      if (!content) return;
+      content.style.transform = "";
+      content.style.transformOrigin = "top center";
+      content.style.height = "";
+      content.style.width = "";
+      content.style.marginLeft = "";
+      content.style.alignContent = "";
+      const avail = content.clientHeight;
+      const needed = content.scrollHeight;
+      if (needed > avail - 18) {
+        const scale = Math.max(0.55, (avail - 18) / needed);
+        content.style.alignContent = "start";
+        content.style.height = avail + "px";
+        content.style.transform = "scale(" + scale + ")";
+        content.style.width = (100 / scale) + "%";
+        content.style.marginLeft = ((100 - 100 / scale) / 2) + "%";
+      }
+    }
+
+    let fitRAF;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(fitRAF);
+      fitRAF = requestAnimationFrame(() => {
+        fitSlide(slides[current]);
+        if (current === IDX.wheel) drawWheel();
+        if (current === IDX.posMap) drawPosMap();
+        if (current === IDX.heartMap) drawHeartMap();
+        if (current === IDX.bleed) drawBleed();
+        if (current === IDX.toto) drawTotoMap();
+      });
+    });
+
+    /* ===== ROADMAP BUILD ===== */
+    (function buildRoadmap() {
+      const wrap = $("roadmap");
+      if (!wrap) return;
+      sections.forEach((s) => {
+        const c = document.createElement("button");
+        c.className = "road-card";
+        c.innerHTML = `<span class="rc-num">ACT ${s.num}</span><span class="rc-title">${s.title}</span><span class="rc-sub">${s.sub}</span>`;
+        c.addEventListener("click", () => go(s.slide));
+        wrap.appendChild(c);
+      });
+    })();
+    /* ===== APPROACH CLICKER ===== */
+    const approaches = [
+      { k: "Product attribute", t: "<b>Product attribute.</b> Center the message on one trait — Sony's decades-long focus on <em>picture quality</em> (Trinitron 1968 -> Bravia 2005, 'Color like no other'), or Shiseido's <em>Aupres White</em> whitening cream." },
+      { k: "Competitors", t: "<b>Competitors.</b> Define yourself against rivals. Turkey's Cola Turka hired Chevy Chase to out-Turkish the American giants; Shiseido positions against Western houses by owning Asian-skin expertise." },
+      { k: "Use / application", t: "<b>Use or application.</b> Tie the product to a memorable use. Bleach is a laundry cleaner, a germ-killer, or a flower-life extender depending on the country; L'Oréal found Chinese women use ~2.2 products per session." },
+      { k: "Price–quality", t: "<b>Price–quality relationship.</b> At the high end, lead with quality. Champagne is judged by price (a £14.99–£27.99 survey); Estée Lauder is framed as aspirational luxury 'more affordable than Louis Vuitton.'" },
+      { k: "Product user", t: "<b>Product user.</b> Name who it's for. Buick sold to 60-year-olds in the US but 37-year-olds abroad, then chased Gen-X; the cosmetics case targets affluent global buyers — and a new segment, Chinese men." },
+      { k: "Product class", t: "<b>Product class.</b> Frame the category itself. California's Hodo moved organic tofu up into a <em>luxury</em> product class — the same up-market move prestige skincare makes." },
+      { k: "Cultural symbol", t: "<b>Cultural symbol.</b> Borrow a culture's icon. Curry is a cultural symbol in India; a product endorsed by Yao Ming in China or Pelé in Brazil takes on that nation's signature." }
+    ];
+    (function buildApproaches() {
+      const bar = $("approachBar");
+      if (!bar) return;
+      approaches.forEach((a, i) => {
+        const b = document.createElement("button");
+        b.className = "btn" + (i === 0 ? " active" : "");
+        b.textContent = a.k;
+        b.addEventListener("click", () => {
+          [...bar.children].forEach((c) => c.classList.remove("active"));
+          b.classList.add("active");
+          $("approachStatus").innerHTML = a.t;
+        });
+        bar.appendChild(b);
+      });
+    })();
+
+    /* ===== COUNTRY-OF-ORIGIN SIMULATOR ===== */
+    const cooState = { proUSA: 62, proJapan: 70, asianBias: 35, ethnocentrism: 40, market: "west" };
+    function originScore(brand) {
+      let s = 50;
+      if (brand === "USA") {
+        s += cooState.proUSA * 0.40;
+        s -= cooState.ethnocentrism * 0.25;
+        if (cooState.market === "asia") s -= 4; else s += 2;
+      } else {
+        s += cooState.proJapan * 0.42;
+        if (cooState.market === "west") s -= cooState.asianBias * 0.45; else s += 6;
+        s -= cooState.ethnocentrism * 0.18;
+      }
+      return clamp(Math.round(s), 0, 100);
+    }
+    function drawGauge(svgId, score, color) {
+      const svg = $(svgId);
+      if (!svg) return;
+      const cx = 130, cy = 88, r = 70;
+      const a0 = Math.PI, a1 = 0;
+      const ang = a0 + (a1 - a0) * (score / 100);
+      const pt = (an, rad) => [cx + Math.cos(an) * rad, cy - Math.sin(an) * rad];
+      const arc = (an0, an1, rad, w, col, op) => {
+        const [x0, y0] = pt(an0, rad), [x1, y1] = pt(an1, rad);
+        const large = Math.abs(an1 - an0) > Math.PI ? 1 : 0;
+        const sweep = an1 < an0 ? 1 : 0;
+        return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${rad},${rad} 0 ${large} ${sweep} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+      };
+      const [nx, ny] = pt(ang, r);
+      svg.innerHTML =
+        arc(a0, a1, r, 13, "var(--mint-deep)", 1) +
+        arc(a0, ang, r, 13, color, 1) +
+        `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="7" fill="${color}" stroke="var(--paper)" stroke-width="3"/>` +
+        `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-family="var(--display)" font-size="30" font-weight="600" fill="var(--ink)">${score}</text>` +
+        `<text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="10" fill="var(--muted)">origin score</text>` +
+        `<text x="58" y="92" text-anchor="middle" font-size="9" fill="var(--faint)">drag</text>` +
+        `<text x="202" y="92" text-anchor="middle" font-size="9" fill="var(--faint)">lift</text>`;
+    }
+    function verdictText(brand, score) {
+      const tier = score >= 68 ? "an <b class='score'>asset</b>" : score >= 50 ? "<b class='score'>neutral-to-helpful</b>" : "a <b class='score'>drag</b>";
+      let why;
+      if (brand === "USA") {
+        why = cooState.ethnocentrism > 60 ? "high ethnocentrism makes 'buy local' pull against an American brand." : "wealth associations lift perceived quality; watch the 'greedy/corrupt' read.";
+      } else {
+        if (cooState.market === "west") {
+          why = cooState.asianBias > 45 ? "the Western 'Asian = inferior' bias is capping perceived quality." : "Japan's tech image lifts it, though Western markets still hold some Asian-brand bias.";
+        } else { why = "Japan's tech-and-craft image lifts the brand, especially across Asia."; }
+      }
+      return `Origin is ${tier} here — ${why}`;
+    }
+    function updateCOO() {
+      const us = originScore("USA"), jp = originScore("JPN");
+      drawGauge("gaugeUSA", us, "var(--rose)");
+      drawGauge("gaugeJPN", jp, "var(--jade)");
+      const vu = $("verdictUSA"), vj = $("verdictJPN");
+      if (vu) vu.innerHTML = verdictText("USA", us);
+      if (vj) vj.innerHTML = verdictText("JPN", jp);
+    }
+    function bindSlider(id, valId, key) {
+      const el = $(id), val = $(valId);
+      if (!el) return;
+      el.addEventListener("input", () => { cooState[key] = Number(el.value); val.textContent = el.value; updateCOO(); });
+    }
+    bindSlider("sUSA", "vUSA", "proUSA");
+    bindSlider("sJPN", "vJPN", "proJapan");
+    bindSlider("sBias", "vBias", "asianBias");
+    bindSlider("sEthno", "vEthno", "ethnocentrism");
+    (function () {
+      const seg = $("marketSeg");
+      if (!seg) return;
+      seg.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          seg.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          cooState.market = b.dataset.mkt;
+          updateCOO();
+        });
+      });
+    })();
+
+    /* ===== POSITIONING MAP (drag) — shared engine ===== */
+    function makeDragMap(cfg) {
+      // cfg: { svgId, statusId, legendId, segId, datasets:{modeKey:[brands]}, labels:{modeKey:{x,y,corner}}, mode, report }
+      const MAP = { mode: cfg.mode, w: 520, h: 420, pad: { l: 56, r: 30, t: 28, b: 52 } };
+      function curBrands() { return cfg.datasets[MAP.mode]; }
+      function mapXY(bx, by) {
+        const { w, h, pad } = MAP;
+        return [pad.l + (bx / 100) * (w - pad.l - pad.r), (h - pad.b) - (by / 100) * (h - pad.t - pad.b)];
+      }
+      function invMapXY(px, py) {
+        const { w, h, pad } = MAP;
+        return [clamp(((px - pad.l) / (w - pad.l - pad.r)) * 100, 2, 98), clamp((((h - pad.b) - py) / (h - pad.t - pad.b)) * 100, 2, 98)];
+      }
+      function draw() {
+        const svg = $(cfg.svgId);
+        if (!svg) return;
+        const { w, h, pad } = MAP;
+        const lab = cfg.labels[MAP.mode];
+        let s = "";
+        for (let g = 1; g < 4; g++) {
+          const gx = pad.l + (g / 4) * (w - pad.l - pad.r);
+          const gy = pad.t + (g / 4) * (h - pad.t - pad.b);
+          s += `<line class="gridline" x1="${gx}" y1="${pad.t}" x2="${gx}" y2="${h - pad.b}"/>`;
+          s += `<line class="gridline" x1="${pad.l}" y1="${gy}" x2="${w - pad.r}" y2="${gy}"/>`;
+        }
+        s += `<line class="axisline" x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}"/>`;
+        s += `<line class="axisline" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}"/>`;
+        s += `<text class="map-axis-label" x="${pad.l - 6}" y="${pad.t + 6}" text-anchor="end">${lab.y[1]}</text>`;
+        s += `<text class="map-axis-label" x="${pad.l - 6}" y="${h - pad.b}" text-anchor="end">${lab.y[0]}</text>`;
+        s += `<text class="map-axis-label" x="${pad.l}" y="${h - pad.b + 20}" text-anchor="start">${lab.x[0]}</text>`;
+        s += `<text class="map-axis-label" x="${w - pad.r}" y="${h - pad.b + 20}" text-anchor="end">${lab.x[1]}</text>`;
+        s += `<text class="map-corner" x="${w - pad.r - 4}" y="${pad.t + 14}" text-anchor="end">${lab.corner} \u2197</text>`;
+        svg.innerHTML = s;
+        curBrands().forEach((b) => {
+          const [px, py] = mapXY(b.x, b.y);
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("class", "brand-dot");
+          g.innerHTML =
+            `<circle cx="${px}" cy="${py}" r="11" fill="${b.color}" opacity="0.18"/>` +
+            `<circle cx="${px}" cy="${py}" r="7" fill="${b.color}" stroke="var(--paper)" stroke-width="2.5"/>` +
+            `<text x="${px}" y="${py - 14}" text-anchor="middle" font-size="12.5" font-weight="700" font-family="var(--body)" fill="var(--ink)">${b.name}</text>`;
+          svg.appendChild(g);
+          enableDrag(svg, g, b);
+        });
+        buildLegend();
+      }
+      function buildLegend() {
+        if (!cfg.legendId) return;
+        const wrap = $(cfg.legendId);
+        if (!wrap) return;
+        wrap.innerHTML = curBrands().map((b) => `<span class="item"><span class="swatch" style="background:${b.color}"></span>${b.name}</span>`).join("");
+      }
+      function enableDrag(svg, g, b) {
+        let dragging = false;
+        function toSvg(evt) {
+          const r = svg.getBoundingClientRect();
+          const vb = svg.viewBox.baseVal;
+          return [((evt.clientX - r.left) / r.width) * vb.width, ((evt.clientY - r.top) / r.height) * vb.height];
+        }
+        function move(evt) {
+          if (!dragging) return;
+          evt.preventDefault();
+          const e = evt.touches ? evt.touches[0] : evt;
+          const [sx, sy] = toSvg(e);
+          const [bx, by] = invMapXY(sx, sy);
+          b.x = bx; b.y = by;
+          const [px, py] = mapXY(bx, by);
+          g.querySelectorAll("circle").forEach((c) => { c.setAttribute("cx", px); c.setAttribute("cy", py); });
+          const txt = g.querySelector("text");
+          txt.setAttribute("x", px); txt.setAttribute("y", py - 14);
+          cfg.report(b, MAP);
+        }
+        function up() { dragging = false; window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); }
+        g.addEventListener("pointerdown", () => { dragging = true; window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); });
+      }
+      if (cfg.segId) {
+        const seg = $(cfg.segId);
+        if (seg) seg.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            seg.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            MAP.mode = btn.dataset.map;
+            draw();
+            cfg.onMode && cfg.onMode(MAP.mode);
+          });
+        });
+      }
+      return draw;
+    }
+
+    /* cosmetics positioning map */
+    const drawPosMap = makeDragMap({
+      svgId: "posMap", statusId: "mapStatus", legendId: "mapLegend", segId: "mapSeg", mode: "pq",
+      datasets: {
+        pq: [
+          { id: "shiseido", name: "Shiseido", color: "var(--jade)", x: 72, y: 78 },
+          { id: "estee", name: "Estée Lauder", color: "var(--rose)", x: 80, y: 84 },
+          { id: "loreal", name: "L'Oréal", color: "var(--gold)", x: 55, y: 60 },
+          { id: "maybelline", name: "Maybelline", color: "var(--sky)", x: 30, y: 38 },
+          { id: "natura", name: "Natura", color: "var(--plum)", x: 42, y: 52 }
+        ],
+        tt: [
+          { id: "shiseido", name: "Shiseido", color: "var(--jade)", x: 80, y: 70 },
+          { id: "estee", name: "Estée Lauder", color: "var(--rose)", x: 72, y: 55 },
+          { id: "loreal", name: "L'Oréal", color: "var(--gold)", x: 58, y: 66 },
+          { id: "maybelline", name: "Maybelline", color: "var(--sky)", x: 40, y: 35 },
+          { id: "natura", name: "Natura", color: "var(--plum)", x: 66, y: 30 }
+        ]
+      },
+      labels: {
+        pq: { x: ["Low Quality", "High Quality"], y: ["Low Price", "High Price"], corner: "Premium prestige" },
+        tt: { x: ["High Tech", "High Touch"], y: ["Rational", "Emotional"], corner: "Counselor-led care" }
+      },
+      report: (b, MAP) => {
+        const lab = { pq: { x: ["Low Quality", "High Quality"], y: ["Low Price", "High Price"] }, tt: { x: ["High Tech", "High Touch"], y: ["Rational", "Emotional"] } }[MAP.mode];
+        const xWord = b.x > 66 ? lab.x[1] : b.x < 34 ? lab.x[0] : "mid-range";
+        const yWord = b.y > 66 ? lab.y[1] : b.y < 34 ? lab.y[0] : "mid";
+        let read;
+        if (MAP.mode === "pq") {
+          read = (b.x > 60 && b.y > 60) ? "a <b>premium-prestige</b> position — the case's aspirational-luxury zone." : (b.x < 40 && b.y < 40) ? "a <b>mass-market</b> position — value over prestige." : "a <b>mid-market</b> position.";
+        } else {
+          read = (b.x > 60 && b.y > 55) ? "a strong <b>high-touch, emotional</b> position — Shiseido's recommended posture." : (b.x < 40) ? "a <b>high-tech, rational</b> position — selling science over feeling." : "a <b>blended</b> position.";
+        }
+        $("mapStatus").innerHTML = `<b>${b.name}</b> -> ${xWord}, ${yWord}: ${read}`;
+      },
+      onMode: (mode) => {
+        $("mapStatus").innerHTML = mode === "pq" ? "Drag <b>Shiseido</b> toward the upper-right to claim a premium, high-touch position." : "Notice Shiseido sits far right: <b>high touch</b> beats high tech for cosmetics.";
+      }
+    });
+
+    /* TOTO green-price map */
+    const drawTotoMap = makeDragMap({
+      svgId: "totoMap", statusId: "totoStatus", mode: "gp",
+      datasets: {
+        gp: [
+          { id: "toto", name: "TOTO", color: "var(--jade)", x: 84, y: 86 },
+          { id: "kohler", name: "Kohler", color: "var(--rose)", x: 60, y: 64 },
+          { id: "amstd", name: "American Std", color: "var(--sky)", x: 44, y: 40 },
+          { id: "generic", name: "Budget brand", color: "var(--plum)", x: 28, y: 24 }
+        ]
+      },
+      labels: { gp: { x: ["Not green", "Very green"], y: ["Low Price", "High Price"], corner: "Premium + sustainable" } },
+      report: (b, MAP) => {
+        const xWord = b.x > 66 ? "very green" : b.x < 34 ? "not green" : "mid-green";
+        const yWord = b.y > 66 ? "high price" : b.y < 34 ? "low price" : "mid-price";
+        const read = (b.x > 60 && b.y > 60) ? "TOTO's target corner — <b>premium and genuinely sustainable</b>." : (b.x < 40 && b.y < 40) ? "a <b>cheap, non-green</b> commodity position." : "a <b>middle</b> position.";
+        $("totoStatus").innerHTML = `<b>${b.name}</b> -> ${xWord}, ${yWord}: ${read}`;
+      }
+    });
+
+    /* ===== SHARE OF MIND / HEART ===== */
+    const HEART = { market: "japan", w: 460, h: 400, pad: { l: 54, r: 28, t: 26, b: 50 } };
+    const heartData = {
+      japan: { note: "At home, decades of beauty-counselor relationships give Shiseido cultural-icon status.", pts: [
+        { name: "Shiseido", color: "var(--jade)", mind: 92, heart: 90 },
+        { name: "Estée Lauder", color: "var(--rose)", mind: 60, heart: 45 },
+        { name: "L'Oréal", color: "var(--gold)", mind: 70, heart: 50 },
+        { name: "Local indie", color: "var(--plum)", mind: 30, heart: 64 } ] },
+      asia: { note: "Across Asia, awareness stays high and emotional pull is strong on shared skin-care expertise.", pts: [
+        { name: "Shiseido", color: "var(--jade)", mind: 78, heart: 72 },
+        { name: "Estée Lauder", color: "var(--rose)", mind: 66, heart: 52 },
+        { name: "L'Oréal", color: "var(--gold)", mind: 74, heart: 58 },
+        { name: "Local indie", color: "var(--plum)", mind: 40, heart: 60 } ] },
+      west: { note: "In Western markets, awareness is moderate and the 'Asian = inferior' bias dampens share of heart.", pts: [
+        { name: "Shiseido", color: "var(--jade)", mind: 48, heart: 40 },
+        { name: "Estée Lauder", color: "var(--rose)", mind: 88, heart: 76 },
+        { name: "L'Oréal", color: "var(--gold)", mind: 82, heart: 64 },
+        { name: "Local indie", color: "var(--plum)", mind: 35, heart: 55 } ] }
+    };
+    function drawHeartMap() {
+      const svg = $("heartMap");
+      if (!svg) return;
+      const { w, h, pad } = HEART;
+      const px = (v) => pad.l + (v / 100) * (w - pad.l - pad.r);
+      const py = (v) => (h - pad.b) - (v / 100) * (h - pad.t - pad.b);
+      const midX = px(50), midY = py(50);
+      let s = "";
+      s += `<rect x="${midX}" y="${pad.t}" width="${w - pad.r - midX}" height="${midY - pad.t}" fill="var(--jade-tint)"/>`;
+      s += `<line class="gridline" x1="${midX}" y1="${pad.t}" x2="${midX}" y2="${h - pad.b}"/>`;
+      s += `<line class="gridline" x1="${pad.l}" y1="${midY}" x2="${w - pad.r}" y2="${midY}"/>`;
+      s += `<line class="axisline" x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}"/>`;
+      s += `<line class="axisline" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}"/>`;
+      s += `<text class="map-axis-label" x="${pad.l - 6}" y="${pad.t + 6}" text-anchor="end">High</text>`;
+      s += `<text class="map-axis-label" x="${pad.l - 6}" y="${h - pad.b}" text-anchor="end">Low</text>`;
+      s += `<text class="map-axis-label" x="${pad.l - 40}" y="${(pad.t + h - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 ${pad.l - 40} ${(pad.t + h - pad.b) / 2})">Share of Mind \u2192</text>`;
+      s += `<text class="map-axis-label" x="${(pad.l + w - pad.r) / 2}" y="${h - pad.b + 22}" text-anchor="middle">Share of Heart \u2192</text>`;
+      s += `<text class="map-corner" x="${midX + 8}" y="${pad.t + 16}" text-anchor="start">cultural-icon zone</text>`;
+      svg.innerHTML = s;
+      heartData[HEART.market].pts.forEach((p) => {
+        const cx = px(p.heart), cy = py(p.mind);
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.innerHTML =
+          `<circle cx="${cx}" cy="${cy}" r="13" fill="${p.color}" opacity="0.16"/>` +
+          `<circle cx="${cx}" cy="${cy}" r="7.5" fill="${p.color}" stroke="var(--paper)" stroke-width="2.5"/>` +
+          `<text x="${cx}" y="${cy - 15}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${p.name}</text>`;
+        g.style.cursor = "pointer";
+        g.addEventListener("mousemove", (e) => showTip(e, `<b>${p.name}</b><br>Share of mind: ${p.mind}<br>Share of heart: ${p.heart}`));
+        g.addEventListener("mouseleave", hideTip);
+        svg.appendChild(g);
+      });
+      $("heartNote").textContent = heartData[HEART.market].note;
+    }
+    (function () {
+      const seg = $("heartSeg");
+      if (!seg) return;
+      const msg = { japan: "In its home market, Shiseido sits top-right — the cultural-icon zone.", asia: "Across Asia, Shiseido keeps a strong, balanced position.", west: "In the West, Estée Lauder leads while Shiseido's heart-share lags." };
+      seg.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          seg.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          HEART.market = b.dataset.mkt;
+          drawHeartMap();
+          $("heartStatus").innerHTML = msg[HEART.market];
+        });
+      });
+    })();
+
+    /* ===== STRATEGY MATCHER (generic builder, used twice) ===== */
+    function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+    function buildMatcher(cfg) {
+      const moveStack = $(cfg.moveId), conceptStack = $(cfg.conceptId);
+      if (!moveStack) return;
+      const state = { selMove: null, matched: {}, score: 0 };
+      const total = cfg.pairs.length;
+      cfg.pairs.forEach((p) => {
+        const m = document.createElement("button");
+        m.className = "match-chip"; m.dataset.id = p.id;
+        m.innerHTML = `${p.move}<small>${p.sub}</small>`;
+        m.addEventListener("click", () => selectMove(p.id, m));
+        moveStack.appendChild(m);
+      });
+      shuffle(cfg.pairs).forEach((p) => {
+        const c = document.createElement("button");
+        c.className = "match-chip"; c.dataset.id = p.id;
+        c.innerHTML = `${p.concept}<small>${p.csub}</small>`;
+        c.addEventListener("click", () => selectConcept(p.id, c));
+        conceptStack.appendChild(c);
+      });
+      function setStatus(html) { $(cfg.statusId).innerHTML = html; }
+      function selectMove(id, el) {
+        if (state.matched[id]) return;
+        state.selMove = id;
+        moveStack.querySelectorAll(".match-chip").forEach((c) => { if (!state.matched[c.dataset.id]) c.classList.toggle("selected", c === el); });
+        setStatus(`Selected — now pick its match. Score: <b>${state.score}</b> / ${total} matched.`);
+      }
+      function selectConcept(id, el) {
+        if (!state.selMove) { setStatus(`Pick a <b>${cfg.leftWord}</b> on the left first. Score: <b>${state.score}</b> / ${total} matched.`); return; }
+        const moveEl = moveStack.querySelector(`.match-chip[data-id="${state.selMove}"]`);
+        if (id === state.selMove) {
+          state.matched[id] = true; state.score++;
+          moveEl.classList.remove("selected"); moveEl.classList.add("correct"); moveEl.disabled = true;
+          el.classList.add("correct"); el.disabled = true;
+          setStatus(state.score === total ? `\u2713 All matched — every ${cfg.leftWord} linked to its ${cfg.rightWord}. Score: <b>${total}</b> / ${total}.` : `\u2713 Correct! Score: <b>${state.score}</b> / ${total} matched.`);
+        } else {
+          el.classList.add("wrong"); moveEl.classList.add("wrong");
+          setTimeout(() => { el.classList.remove("wrong"); moveEl.classList.remove("wrong", "selected"); }, 620);
+          setStatus(`\u2717 Not a match — try again. Score: <b>${state.score}</b> / ${total} matched.`);
+        }
+        state.selMove = null;
+      }
+    }
+    buildMatcher({
+      moveId: "moveStack", conceptId: "conceptStack", statusId: "matchStatus", leftWord: "move", rightWord: "concept",
+      pairs: [
+        { id: "m1", move: "Beauty counselors advise on color &amp; moisture", sub: "Shiseido's in-store selling", concept: "High-touch positioning", csub: "selling feeling, not specs" },
+        { id: "m2", move: "\"Made in Japan\" reads as advanced tech", sub: "perceived innovation", concept: "Country-of-origin effect", csub: "source country shapes response" },
+        { id: "m3", move: "Estée Lauder = aspirational luxury", sub: "premium but attainable", concept: "Price–quality relationship", csub: "high price signals quality" },
+        { id: "m4", move: "Mars renames Raider \u2192 Twix in Europe", sub: "one name across borders", concept: "Consistency vs. media bleed", csub: "messages cross frontiers" },
+        { id: "m5", move: "Shiseido owns Asian-skin expertise", sub: "a benefit rivals can't copy", concept: "Differentiation / brand equity", csub: "unique benefit builds value" }
+      ]
+    });
+    buildMatcher({
+      moveId: "appMoveStack", conceptId: "appConceptStack", statusId: "appMatchStatus", leftWord: "example", rightWord: "approach",
+      pairs: [
+        { id: "a1", move: "Sony: 'Color like no other'", sub: "Trinitron to Bravia", concept: "Product attribute", csub: "one trait carries the brand" },
+        { id: "a2", move: "Cola Turka hires Chevy Chase", sub: "out-Turkish the giants", concept: "Competitors", csub: "defined against rivals" },
+        { id: "a3", move: "Bleach as flower-life extender", sub: "different use per country", concept: "Use / application", csub: "memorable set of uses" },
+        { id: "a4", move: "Champagne judged by its price", sub: "priciest = best", concept: "Price–quality", csub: "price signals quality" },
+        { id: "a5", move: "Buick chases Gen-X buyers", sub: "reset the user profile", concept: "Product user", csub: "name who it's for" },
+        { id: "a6", move: "Curry as India's signature", sub: "Yao Ming, Pelé endorsements", concept: "Cultural symbol", csub: "borrow a culture's icon" }
+      ]
+    });
+    /* ===== CONTEXT WHEEL (Figure 7.1) ===== */
+    const wheelForces = [
+      { k: "Culture", col: "var(--rose)", body: "Beauty ideals differ — Asian consumers may want whitening creams; what 'clean' or 'luxury' means shifts by culture. Positioning must speak the local meaning." },
+      { k: "Language", col: "var(--plum)", body: "Names, slogans and claims must translate without losing the position — and avoid the confusion that pushed Mars to rename Raider to Twix." },
+      { k: "Political & Legal", col: "var(--gold)", body: "Sovereignty lets each government set rules. Canada calls calcium-added juice a drug; whitening and water-use claims face different limits market to market." },
+      { k: "Economic", col: "var(--jade)", body: "Income decides whether a premium position reads as 'aspirational' or 'unaffordable' — the core tension for both Shiseido and bottom-of-the-pyramid TOTO buyers." },
+      { k: "Infrastructure", col: "var(--sky)", body: "The digital divide and distribution reach shape who can even be reached — and how a product like a connected toilet or PC can be positioned." }
+    ];
+    const wheelCore = [
+      { k: "Product", body: "What the item is and does — TOTO's Washlet, Shiseido's whitening cream. The foundation every other P supports." },
+      { k: "Price", body: "The number that signals quality or affordability through the target segment's eyes." },
+      { k: "Promotion", body: "The message that builds the position — and the one that bleeds across borders." },
+      { k: "Place", body: "Distribution — upmarket department stores for prestige cosmetics, specialist showrooms for premium toilets." }
+    ];
+    function drawWheel() {
+      const svg = $("wheel");
+      if (!svg) return;
+      const cx = 230, cy = 200, R = 150, coreR = 92, holeR = 34;
+      let s = "";
+      // outer petals (5) around the top arc
+      const n = wheelForces.length;
+      wheelForces.forEach((f, i) => {
+        const a = (-Math.PI / 2) + (i - (n - 1) / 2) * (2 * Math.PI / (n + 1.4));
+        const bx = cx + Math.cos(a) * (R + 8), by = cy + Math.sin(a) * (R + 8);
+        s += `<g class="wheel-petal" data-kind="force" data-i="${i}">`;
+        s += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="33" fill="${f.col}" opacity="0.92"/>`;
+        s += `<text x="${bx.toFixed(1)}" y="${(by-3).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${f.k.split(' ')[0]}</text>`;
+        if (f.k.includes(' ')) s += `<text x="${bx.toFixed(1)}" y="${(by+10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${f.k.split(' ').slice(1).join(' ')}</text>`;
+        s += `</g>`;
+      });
+      // connecting ring behind core
+      s += `<circle cx="${cx}" cy="${cy}" r="${coreR}" fill="var(--coral)" opacity="0.16"/>`;
+      // core 4 quadrants
+      const quad = [ {a0:-Math.PI/2,a1:0}, {a0:0,a1:Math.PI/2}, {a0:Math.PI/2,a1:Math.PI}, {a0:Math.PI,a1:1.5*Math.PI} ];
+      const coreCols = ["var(--coral)","#e89a78","var(--coral)","#e89a78"];
+      quad.forEach((q, i) => {
+        const x0 = cx + Math.cos(q.a0) * coreR, y0 = cy + Math.sin(q.a0) * coreR;
+        const x1 = cx + Math.cos(q.a1) * coreR, y1 = cy + Math.sin(q.a1) * coreR;
+        const xi1 = cx + Math.cos(q.a1) * holeR, yi1 = cy + Math.sin(q.a1) * holeR;
+        const xi0 = cx + Math.cos(q.a0) * holeR, yi0 = cy + Math.sin(q.a0) * holeR;
+        s += `<path class="wheel-core-seg" data-kind="core" data-i="${i}" d="M${x0.toFixed(1)},${y0.toFixed(1)} A${coreR},${coreR} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${xi1.toFixed(1)},${yi1.toFixed(1)} A${holeR},${holeR} 0 0 0 ${xi0.toFixed(1)},${yi0.toFixed(1)} Z" fill="${coreCols[i]}" stroke="var(--paper)" stroke-width="2"/>`;
+        const am = (q.a0 + q.a1) / 2, lr = (coreR + holeR) / 2;
+        s += `<text x="${(cx+Math.cos(am)*lr).toFixed(1)}" y="${(cy+Math.sin(am)*lr+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none">${wheelCore[i].k}</text>`;
+      });
+      // hub
+      s += `<circle cx="${cx}" cy="${cy}" r="${holeR}" fill="var(--plum)"/>`;
+      s += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" style="pointer-events:none">Markets</text>`;
+      svg.innerHTML = s;
+      svg.querySelectorAll("[data-kind]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const i = +el.dataset.i;
+          if (el.dataset.kind === "force") {
+            const f = wheelForces[i];
+            $("wheelStatus").innerHTML = `<b style="color:${f.col}">${f.k}.</b> ${f.body}`;
+          } else {
+            const c = wheelCore[i];
+            $("wheelStatus").innerHTML = `<b style="color:var(--coral)">${c.k}</b> (one of the 4 Ps). ${c.body}`;
+          }
+        });
+      });
+    }
+
+    /* ===== POSITIONING STATEMENT BUILDER ===== */
+    const builderSlots = [
+      { key: "who", lbl: "For", opts: ["affluent global consumers", "Asian women who value skin science", "first-time prestige buyers in tier-2 cities"] },
+      { key: "what", lbl: "Shiseido is", opts: ["a Japanese cosmetics house", "a high-touch beauty partner", "an advanced skincare innovator"] },
+      { key: "benefit", lbl: "that delivers", opts: ["confidence and joy through personal care", "expertise in Asian-skin needs", "technologically advanced anti-aging"] },
+      { key: "unlike", lbl: "unlike", opts: ["Western prestige houses", "mass-market brands", "spec-driven competitors"] },
+      { key: "because", lbl: "because", opts: ["trained counselors make beauty personal", "decades of R&D back every product", "its position stays consistent worldwide"] }
+    ];
+    const builderState = { who: 0, what: 0, benefit: 0, unlike: 0, because: 0 };
+    function renderStatement() {
+      const out = $("statementOut");
+      if (!out) return;
+      const g = (k) => `<span class="fill">${builderSlots.find(s=>s.key===k).opts[builderState[k]]}</span>`;
+      out.innerHTML = `For ${g("who")}, ${g("what")} that delivers ${g("benefit")} — unlike ${g("unlike")}, because ${g("because")}.`;
+    }
+    (function buildBuilder() {
+      const wrap = $("builder");
+      if (!wrap) return;
+      builderSlots.forEach((slot) => {
+        const row = document.createElement("div");
+        row.className = "build-slot";
+        const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = slot.lbl;
+        const opts = document.createElement("div"); opts.className = "opt-row";
+        slot.opts.forEach((o, i) => {
+          const b = document.createElement("button");
+          b.className = "opt" + (i === 0 ? " on" : ""); b.textContent = o;
+          b.addEventListener("click", () => {
+            builderState[slot.key] = i;
+            opts.querySelectorAll(".opt").forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            renderStatement();
+          });
+          opts.appendChild(b);
+        });
+        row.appendChild(lbl); row.appendChild(opts);
+        wrap.appendChild(row);
+      });
+      renderStatement();
+    })();
+
+    /* ===== GLOBAL BRANDS SORTABLE TABLE ===== */
+    const brandRows = [
+      [1,"Apple","United States"],[2,"Google","United States"],[3,"Coca-Cola","United States"],[4,"Microsoft","United States"],
+      [5,"Toyota","Japan"],[6,"IBM","United States"],[7,"Samsung","South Korea"],[8,"Amazon","United States"],
+      [9,"Mercedes Benz","Germany"],[10,"General Electric","United States"],[11,"BMW","Germany"],[12,"McDonald's","United States"],
+      [13,"Disney","United States"],[14,"Intel","United States"],[15,"Facebook","United States"],[16,"Cisco","United States"],
+      [17,"Oracle","United States"],[18,"Nike","United States"],[19,"Louis Vuitton","France"],[20,"H&M","Sweden"],
+      [21,"Honda","Japan"],[22,"SAP","Germany"],[23,"Pepsi","United States"],[24,"Gillette","United States"],
+      [25,"American Express","United States"],[26,"Ikea","Sweden"],[27,"Zara","Spain"],[28,"Pampers","United States"],
+      [29,"UPS","United States"],[30,"Budweiser","United States"]
+    ];
+    const originColors = {
+      "United States": "#3f86c4", "Japan": "#d6557e", "Germany": "#c98a2b",
+      "South Korea": "#2f9e7f", "France": "#7b4b8a", "Sweden": "#e07a55", "Spain": "#b8576f"
+    };
+    const brandSort = { col: 0, dir: 1 };
+    function renderBrandTbl() {
+      const tbl = $("brandTbl");
+      if (!tbl) return;
+      const cols = ["Rank", "Brand", "Country of Origin"];
+      const arrow = (i) => brandSort.col === i ? `<span class="arr">${brandSort.dir > 0 ? "\u25B2" : "\u25BC"}</span>` : "";
+      tbl.querySelector("thead").innerHTML = "<tr>" + cols.map((c, i) => `<th data-col="${i}">${c} ${arrow(i)}</th>`).join("") + "</tr>";
+      const rows = brandRows.slice().sort((a, b) => {
+        let va = a[brandSort.col], vb = b[brandSort.col];
+        if (typeof va === "string") { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+        return (va < vb ? -1 : va > vb ? 1 : 0) * brandSort.dir;
+      });
+      tbl.querySelector("tbody").innerHTML = rows.map((r) =>
+        `<tr><td style="font-family:var(--mono);font-weight:700">${r[0]}</td><td style="font-weight:600;color:var(--ink)">${r[1]}</td>` +
+        `<td><span class="origin-pill" style="background:${originColors[r[2]]}22;color:${originColors[r[2]]}">${r[2]}</span></td></tr>`
+      ).join("");
+      tbl.querySelectorAll("th").forEach((th) => th.addEventListener("click", () => {
+        const c = +th.dataset.col;
+        if (brandSort.col === c) brandSort.dir *= -1; else { brandSort.col = c; brandSort.dir = 1; }
+        renderBrandTbl();
+        const counts = {};
+        brandRows.forEach((r) => counts[r[2]] = (counts[r[2]] || 0) + 1);
+        const msg = brandSort.col === 2
+          ? `Sorted by <b>country</b>. The US holds ${counts["United States"]} of 30 — country image and brand equity travel together.`
+          : brandSort.col === 1 ? "Sorted <b>alphabetically</b> by brand." : `Sorted by <b>rank</b>. The US dominates the top — a country-image advantage in tech and consumer brands.`;
+        $("brandTblStatus").innerHTML = msg;
+      }));
+    }
+
+    /* ===== BRAND PARITY SLIDER ===== */
+    function updateParity() {
+      const el = $("parityRange");
+      if (!el) return;
+      const d = Number(el.value);
+      $("parityVal").textContent = d;
+      const price = Math.round(20 + d * 0.75);
+      const margin = Math.round(15 + d * 0.78);
+      const loyalty = Math.round(10 + d * 0.85);
+      const cut = Math.round(90 - d * 0.8);
+      const set = (bar, pct, v, suffix) => { $(bar).style.width = v + "%"; $(pct).textContent = v + (suffix||""); };
+      set("parityPriceBar", "parityPricePct", price); 
+      set("parityMarginBar", "parityMarginPct", margin);
+      set("parityLoyaltyBar", "parityLoyaltyPct", loyalty);
+      set("parityCutBar", "parityCutPct", cut);
+      let msg;
+      if (d < 25) msg = "<b>Near-parity.</b> Like most airlines — brands look the same, so price and coupons do all the work. Thin margins.";
+      else if (d < 65) msg = "<b>Some differentiation.</b> A real point of difference is emerging; the brand can start to hold price and earn loyalty.";
+      else msg = "<b>Iconic differentiation.</b> Like Mercedes or Ferrari — a unique benefit lets the brand charge a premium and rarely discount.";
+      $("parityStatus").innerHTML = msg;
+    }
+    (function () { const el = $("parityRange"); if (el) el.addEventListener("input", updateParity); })();
+
+    /* ===== MEDIA BLEED MAP ===== */
+    const bleed = { open: false, unified: false };
+    const bleedCountries = [
+      { name: "Italy", x: 110, y: 90, name1: "Twix", name2: "Raider" },
+      { name: "Switzerland", x: 220, y: 70, name1: "Twix", name2: "Raider" },
+      { name: "Austria", x: 300, y: 95, name1: "Twix", name2: "Raider" },
+      { name: "France", x: 150, y: 200, name1: "Twix", name2: "Raider" }
+    ];
+    function drawBleed() {
+      const svg = $("bleedMap");
+      if (!svg) return;
+      let s = "";
+      if (bleed.open) {
+        bleedCountries.forEach((a, i) => bleedCountries.forEach((b, j) => {
+          if (i < j) s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--sky)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.55"/>`;
+        }));
+      }
+      bleedCountries.forEach((c) => {
+        const nm = bleed.unified ? "Twix" : c.name2;
+        const col = bleed.unified ? "var(--jade)" : "var(--rose)";
+        s += `<g>`;
+        s += `<circle cx="${c.x}" cy="${c.y}" r="30" fill="${col}" opacity="0.14"/>`;
+        s += `<circle cx="${c.x}" cy="${c.y}" r="9" fill="${col}"/>`;
+        s += `<text x="${c.x}" y="${c.y - 16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${c.name}</text>`;
+        s += `<text x="${c.x}" y="${c.y + 26}" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--mono)" fill="${col}">"${nm}"</text>`;
+        s += `</g>`;
+      });
+      svg.innerHTML = s;
+      // status
+      let conf = 0;
+      if (bleed.open && !bleed.unified) conf = 80;
+      else if (bleed.open && bleed.unified) conf = 8;
+      else conf = 0;
+      const status = $("bleedStatus");
+      if (!bleed.open) status.innerHTML = "Borders closed. Each market sees only its own ad — a different name in each country is invisible to consumers… for now.";
+      else if (!bleed.unified) status.innerHTML = `<b>Borders open — confusion ${conf}%.</b> Ads now bleed across frontiers. A traveler sees 'Raider' here and the same bar elsewhere — the position fractures. Unify the name to fix it.`;
+      else status.innerHTML = `<b>Confusion ${conf}%.</b> One name — 'Twix' — everywhere. The position survives media bleed. This is exactly the move Mars made.`;
+    }
+    (function () {
+      const t = $("bleedToggle"), u = $("bleedUnify");
+      if (t) t.addEventListener("click", () => { bleed.open = !bleed.open; t.textContent = bleed.open ? "Close the borders" : "Open the borders \u25B6"; drawBleed(); });
+      if (u) u.addEventListener("click", () => { bleed.unified = !bleed.unified; u.textContent = bleed.unified ? "Split the names again" : "Unify the name"; u.classList.toggle("active", bleed.unified); drawBleed(); });
+    })();
+    /* ===== HYUNDAI TIMELINE ===== */
+    const tlSteps = [
+      { yr: "1986", title: "Arrival", body: "Hyundai enters the US. Country image is poor — Jay Leno jokes that filling the tank doubles the car's value. Perceived like the Yugo.", score: 12 },
+      { yr: "1998", title: "The warranty", body: "Hyundai launches a 100,000-mile, 10-year warranty — the most comprehensive in the industry — to signal confidence in quality.", score: 42 },
+      { yr: "2000", title: "No more apologies", body: "CEO Finbarr O'Neill: make it OK to drive a Hyundai 'without being apologetic to your neighbours.' Quality and ad spend rise together.", score: 68 },
+      { yr: "2009", title: "Car of the Year", body: "The Genesis is named North American Car of the Year. The negative country-image effect is largely eliminated — a full turnaround.", score: 94 }
+    ];
+    const tlState = { i: 0 };
+    function renderTimeline() {
+      const track = $("tlTrack");
+      if (!track) return;
+      track.innerHTML = tlSteps.map((s, i) =>
+        `<div class="tl-step${i <= tlState.i ? " lit" : ""}"><span class="yr">${s.yr}</span><h4>${s.title}</h4><p>${s.body}</p></div>`
+      ).join("");
+      $("tlMeter").style.width = tlSteps[tlState.i].score + "%";
+      $("tlHint").textContent = `Step ${tlState.i + 1} of 4 · ${tlSteps[tlState.i].yr}`;
+      const sc = tlSteps[tlState.i].score;
+      const tier = sc < 25 ? "a serious <b>drag</b>" : sc < 55 ? "still <b>recovering</b>" : sc < 80 ? "turning into an <b>asset</b>" : "now a clear <b>asset</b>";
+      $("tlStatus").innerHTML = `Country-image effect: ${tier} (score ${sc}). ${tlState.i === 3 ? "Repositioning worked — but it took over 20 years and real quality gains." : "Keep advancing to see the turnaround."}`;
+    }
+    (function () {
+      const n = $("tlNext"), b = $("tlBack");
+      if (n) n.addEventListener("click", () => { tlState.i = Math.min(3, tlState.i + 1); renderTimeline(); });
+      if (b) b.addEventListener("click", () => { tlState.i = Math.max(0, tlState.i - 1); renderTimeline(); });
+    })();
+
+    /* ===== ATTITUDINAL FORCES (Table 7.4) ===== */
+    const forces = [
+      { k: "Ethnocentrism", col: "var(--rose)", title: "\"My country is better than others\"", body: "Consumers high in ethnocentrism pay more attention to country-of-origin labels and prefer products made at home.", cs: "In high-ethnocentrism markets, 'buy local' pulls against any imported brand." },
+      { k: "Animosity", col: "var(--plum)", title: "Anger rooted in conflict", body: "Political, economic or military conflict between nations sours attitudes. After the 2002 Iraq invasion, ~20% of consumers abroad avoided US brands like McDonald's and Starbucks.", cs: "The more 'American' a product seemed, the more resistance it met." },
+      { k: "Nationalism", col: "var(--gold)", title: "Pride and devotion to one's nation", body: "Not purely negative — it can mean loyalty and cohesion — but it can drive a preference for local goods, or boycotts.", cs: "Millions of Indonesian farmers threatened to boycott Nestlé over a palm-oil decision." },
+      { k: "Religiosity", col: "var(--jade)", title: "How religious a region is", body: "Shapes shopping behavior, attitudes to advertising, and product preferences — including dietary rules and holy days.", cs: "Mecca Cola positions on religion: 'Don't drink stupid. Drink committed.'" }
+    ];
+    (function buildForces() {
+      const bar = $("forceBar");
+      if (!bar) return;
+      forces.forEach((f, i) => {
+        const b = document.createElement("button");
+        b.className = "btn" + (i === 0 ? " active" : "");
+        b.textContent = f.k;
+        b.addEventListener("click", () => {
+          bar.querySelectorAll(".btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          $("forceEyebrow").textContent = f.k;
+          $("forceEyebrow").style.color = f.col;
+          $("forceTitle").textContent = f.title;
+          $("forceBody").textContent = f.body;
+          $("forceCase").innerHTML = `<b style="color:var(--ink-soft)">In the chapter:</b> ${f.cs}`;
+        });
+        bar.appendChild(b);
+      });
+    })();
+
+    /* ===== LABEL BUILDER ===== */
+    const labState = { parts: "USA", assembled: "USA", designed: "USA" };
+    const labOptions = ["USA", "Germany", "China"];
+    function renderLabel() {
+      const canvas = $("labCanvas");
+      if (!canvas) return;
+      const { parts, assembled, designed } = labState;
+      let tag, note;
+      if (parts === "USA" && assembled === "USA") { tag = "CERTIFIED MADE IN THE USA"; note = "Virtually all parts and processing are US-origin — the strictest claim."; }
+      else if (assembled === "USA") { tag = "ASSEMBLED IN THE USA"; note = `Final substantial transformation happened in the USA, though parts came from ${parts}.`; }
+      else if (assembled === parts) { tag = "MADE IN " + assembled.toUpperCase(); note = `Both parts and assembly are from ${assembled}.`; }
+      else { tag = "ASSEMBLED IN " + assembled.toUpperCase(); note = `Parts from ${parts}, assembled in ${assembled}` + (designed !== assembled ? `, designed in ${designed}.` : "."); }
+      canvas.innerHTML = `<span class="label-tag">${tag}</span><span class="label-note">${note}</span>` +
+        `<span class="label-note" style="margin-top:4px;">Could also read: <b style="color:var(--ink-soft)">Designed in ${designed}</b> · the "designed-in country" is one of the four origin sources.</span>`;
+      $("labStatus").innerHTML = `A product with parts from <b>${parts}</b>, assembled in <b>${assembled}</b>, designed in <b>${designed}</b> qualifies for the wording shown — proof that "made in" rarely tells the whole story.`;
+    }
+    (function buildLabel() {
+      [["labParts", "parts"], ["labAssembled", "assembled"], ["labDesigned", "designed"]].forEach(([wrapId, key]) => {
+        const wrap = $(wrapId);
+        if (!wrap) return;
+        labOptions.forEach((o, i) => {
+          const b = document.createElement("button");
+          b.className = "opt" + (i === 0 ? " on" : ""); b.textContent = o;
+          b.addEventListener("click", () => {
+            labState[key] = o;
+            wrap.querySelectorAll(".opt").forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            renderLabel();
+          });
+          wrap.appendChild(b);
+        });
+      });
+      renderLabel();
+    })();
+
+    /* ===== COMPETITION LADDER ===== */
+    const ladder = [
+      { lv: "Level 1", title: "Product vs. product", body: "A product first competes with similar products. In the UK, 8,500+ fish-and-chip shops — eight per McDonald's — make it the national takeout. A buyer weighs a Camry vs. a Sonata. Watch quality, differences, and price at the item level." },
+      { lv: "Level 2", title: "Product line vs. product line", body: "Similar products in a category, fought on depth (varieties) and breadth (lines). In the US, Dole's canned fruit battles Del Monte; in Thailand, Bangkok Companies' Thai Fruit. Depth and breadth build a stronger brand image." },
+      { lv: "Level 3", title: "Brand vs. brand", body: "Strong names win — brand equity is the asset. Crest vs. Colgate fight globally; Colgate preempted Crest's egg-in-acid ad with a seashell version. A trusted brand makes diversification easier." },
+      { lv: "Level 4", title: "Company vs. company", body: "A foreign firm may be welcomed (cosmopolitan markets) or face a disadvantage (ethnocentric ones). Multinationals often struggle against local firms that already fit the home market — at lower cost." },
+      { lv: "Level 5", title: "Industry vs. industry", body: "Wallets are finite. An expensive morning coffee may mean skipping lunch; in a slump a family skips vacation and buys a grill instead. Positioning must account for industries that pull customers away entirely." }
+    ];
+    const ladderState = { i: 0 };
+    function renderLadder() {
+      const wrap = $("ladder");
+      if (!wrap) return;
+      wrap.innerHTML = ladder.map((r, i) =>
+        `<button class="rung${i === ladderState.i ? " on" : ""}" data-i="${i}"><span class="lv">${r.lv}</span><div><strong>${r.title}</strong></div></button>`
+      ).join("");
+      wrap.querySelectorAll(".rung").forEach((el) => el.addEventListener("click", () => {
+        ladderState.i = +el.dataset.i;
+        renderLadder();
+      }));
+      const r = ladder[ladderState.i];
+      $("ladderLevel").textContent = r.title;
+      $("ladderTitle").textContent = r.lv + " competition";
+      $("ladderBody").textContent = r.body;
+    }
+
+    /* ===== GREENWASHING DETECTOR ===== */
+    const greenClaims = [
+      { q: "\"100% All Natural\" — no other detail on the label.", sin: true, verdict: "Vagueness", a: "'All Natural' has no agreed meaning — arsenic is natural too. One of the seven sins." },
+      { q: "TOTO's Aquia: dual-flush saving ~20% water, with published flush volumes.", sin: false, verdict: "Genuine", a: "Specific, measurable, verifiable — a real sustainability claim, not a sin." },
+      { q: "A bottled water brand shows a green leaf logo it invented itself.", sin: true, verdict: "False labels", a: "Worshipping a false label — an image that looks like certification but means nothing." },
+      { q: "\"CFC-free!\" on a product where CFCs are already banned by law.", sin: true, verdict: "Irrelevance", a: "True but irrelevant — emphasizing a green claim the law already requires." },
+      { q: "An 'organic' cigarette marketed as the eco-friendly choice.", sin: true, verdict: "Lesser of two evils", a: "Green-ish within a category that is harmful by nature. A classic sin." },
+      { q: "TOTO's tankless Washlet: less manufacturing waste, paper eliminated, third-party reviewed.", sin: false, verdict: "Genuine", a: "Concrete mechanism, real waste reduction, independently checked — authentic." }
+    ];
+    const greenState = { revealed: 0 };
+    (function buildGreen() {
+      const grid = $("greenGrid");
+      if (!grid) return;
+      greenClaims.forEach((c) => {
+        const card = document.createElement("div");
+        card.className = "claim-card";
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:start;"><span class="claim-q">${c.q}</span></div><div class="claim-a"></div>`;
+        card.addEventListener("click", () => {
+          if (card.classList.contains("revealed")) return;
+          card.classList.add("revealed", c.sin ? "sin" : "legit");
+          const badge = c.sin ? `<span class="claim-verdict" style="background:var(--rose-tint);color:var(--rose)">Sin · ${c.verdict}</span>` : `<span class="claim-verdict" style="background:var(--jade-tint);color:var(--jade)">${c.verdict}</span>`;
+          card.querySelector(".claim-q").insertAdjacentHTML("afterend", "");
+          card.querySelector(".claim-a").innerHTML = `${badge}<div style="margin-top:6px">${c.a}</div>`;
+          greenState.revealed++;
+          $("greenCount").textContent = greenState.revealed;
+          if (greenState.revealed === greenClaims.length) {
+            $("greenStatus").innerHTML = "Revealed <b>6</b> / 6. Four sins, two genuine claims — both from TOTO, whose green story is specific and verifiable. That's how you position sustainability without greenwashing.";
+          }
+        });
+        grid.appendChild(card);
+      });
+    })();
+
+    /* ===== GLOSSARY QUICK-FIRE ===== */
+    const glossary = [
+      { term: "Country-of-origin effect", def: "A consumer's response to a product because of their perception of its source country." },
+      { term: "Brand equity", def: "The unique outcomes a product enjoys solely because of its brand name." },
+      { term: "Brand parity", def: "When consumers view every brand in a category as similar or undifferentiated." },
+      { term: "Differentiation", def: "Emphasis on a unique benefit that separates a product from its competitors." },
+      { term: "Positioning statement", def: "A one- or two-sentence summary of a company's positioning strategy." },
+      { term: "Country image", def: "The attitudes and knowledge consumers hold about a particular nation." },
+      { term: "Sovereignty", def: "A government's authority or control within its own state." },
+      { term: "Repositioning", def: "Changing consumer perceptions of a brand relative to competitors on key attributes." },
+      { term: "Greenwashing", def: "Exaggerating or fabricating the degree of a company's sustainable or green activity." },
+      { term: "Share of heart", def: "A brand's position in terms of emotional pull — relationships, memories, loyalty." }
+    ];
+    const quizState = { order: shuffle(glossary.map((_, i) => i)), pos: 0, score: 0 };
+    function renderQuiz() {
+      const prompt = $("quizPrompt"), opts = $("quizOpts");
+      if (!prompt) return;
+      if (quizState.pos >= quizState.order.length) {
+        prompt.textContent = "Done!";
+        opts.innerHTML = "";
+        $("quizStatus").innerHTML = `Finished — final score <b>${quizState.score}</b> / ${glossary.length}. ${quizState.score === glossary.length ? "Perfect run." : "Press the dot to replay."}`;
+        $("quizProgress").textContent = `${glossary.length} / ${glossary.length}`;
+        return;
+      }
+      const correctIdx = quizState.order[quizState.pos];
+      const correct = glossary[correctIdx];
+      prompt.textContent = "\u201C" + correct.def + "\u201D";
+      $("quizProgress").textContent = `${quizState.pos + 1} / ${glossary.length}`;
+      // build 4 options: correct + 3 distractors
+      const distractors = shuffle(glossary.filter((_, i) => i !== correctIdx)).slice(0, 3);
+      const choices = shuffle([correct, ...distractors]);
+      opts.innerHTML = "";
+      choices.forEach((c) => {
+        const b = document.createElement("button");
+        b.className = "quiz-opt"; b.textContent = c.term;
+        b.addEventListener("click", () => {
+          if (b.disabled) return;
+          opts.querySelectorAll(".quiz-opt").forEach((x) => x.disabled = true);
+          if (c.term === correct.term) {
+            b.classList.add("correct"); quizState.score++;
+            $("quizStatus").innerHTML = `\u2713 Correct — <b>${correct.term}</b>. Score: <b>${quizState.score}</b>.`;
+          } else {
+            b.classList.add("wrong");
+            opts.querySelectorAll(".quiz-opt").forEach((x) => { if (x.textContent === correct.term) x.classList.add("correct"); });
+            $("quizStatus").innerHTML = `\u2717 It was <b>${correct.term}</b>. Score: <b>${quizState.score}</b>.`;
+          }
+          setTimeout(() => { quizState.pos++; renderQuiz(); }, 1050);
+        });
+        opts.appendChild(b);
+      });
+    }
+    $("quizScore") && (function () {
+      // allow replay by clicking the status when finished — simple reset on prompt double-click
+      const p = $("quizPrompt");
+      if (p) p.addEventListener("dblclick", () => { quizState.order = shuffle(glossary.map((_, i) => i)); quizState.pos = 0; quizState.score = 0; renderQuiz(); });
+    })();
+    /* ===== WIRE UP SLIDE INDICES & INITIAL RENDER ===== */
+    IDX.wheel   = slideIndexOf("wheel");
+    IDX.posMap  = slideIndexOf("posMap");
+    IDX.heartMap= slideIndexOf("heartMap");
+    IDX.coo     = slideIndexOf("gaugeUSA");
+    IDX.bleed   = slideIndexOf("bleedMap");
+    IDX.toto    = slideIndexOf("totoMap");
+
+    // initial renders for demos that should be ready immediately
+    updateCOO();
+    renderBrandTbl();
+    updateParity();
+    renderTimeline();
+    renderLadder();
+    renderQuiz();
+
+    // kick off
+    go(0);
+  })();
+  </script>
+</body>
+</html>
